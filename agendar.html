@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agendar horário · Rafaela Xavier</title>
 <meta name="theme-color" content="#fbf6f1">
-<link rel="icon" href="/img/logo.jpg">
-<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" href="img/logo.jpg">
+<link rel="stylesheet" href="css/style.css">
 <style>
   body { background: radial-gradient(900px 500px at 100% 0%, var(--blush), transparent 60%), var(--cream); min-height: 100vh; }
   .nav { position: sticky; background: rgba(251, 246, 241, .86); backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--line); padding: 12px 0; }
@@ -146,13 +146,18 @@
   .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 400; }
   .lookup { display: flex; gap: 8px; margin-top: 14px; }
   .lookup input { flex: 1; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
+  .wa-btn { background: #25d366; color: #fff; box-shadow: 0 12px 30px -10px rgba(37, 211, 102, .7); width: 100%; }
+  .wa-btn svg { width: 20px; height: 20px; fill: #fff; flex: none; }
+  .note { background: #fdf6f2; border-radius: 14px; padding: 14px 16px; font-size: 13px; color: var(--ink-2); margin: 14px 0; }
+  .nopix { text-align: center; padding: 10px 0; }
+  .nopix .big { font-size: 54px; }
 </style>
 </head>
 <body>
 <nav class="nav">
   <div class="container">
-    <a href="/" class="brand"><img src="/img/logo.jpg" alt=""><span><b>Rafaela Xavier</b><small>Espaço de Beleza</small></span></a>
-    <a href="/" class="btn btn-ghost btn-sm">← <span class="back-lbl">Voltar ao site</span><span class="back-lbl-m">Site</span></a>
+    <a href="./" class="brand"><img src="img/logo.jpg" alt=""><span><b>Rafaela Xavier</b><small>Espaço de Beleza</small></span></a>
+    <a href="./" class="btn btn-ghost btn-sm">← <span class="back-lbl">Voltar ao site</span><span class="back-lbl-m">Site</span></a>
   </div>
 </nav>
 
@@ -164,7 +169,7 @@
     <div class="p" data-s="2"><i>2</i>Data e hora</div>
     <div class="p" data-s="3"><i>3</i>Seus dados</div>
     <div class="p" data-s="4"><i>4</i>Pagamento</div>
-    <div class="p" data-s="5"><i>5</i>Confirmação</div>
+    <div class="p" data-s="5"><i>5</i>Enviado</div>
   </div>
 
   <div class="layout">
@@ -176,19 +181,15 @@
         <div class="cats" id="cats"></div>
         <div class="opts" id="opts"></div>
         <p id="hairNote" class="sub" style="margin:14px 0 0;font-size:13px" hidden>⚠️ Cabelo com mega, comprido ou volumoso pode ter alteração nos valores.</p>
-        <details style="margin-top:22px;font-size:14px;color:var(--ink-2)">
-          <summary style="cursor:pointer;font-weight:700">Já agendou? Consultar meu agendamento</summary>
-          <div class="lookup"><input id="lookupCode" placeholder="CÓDIGO (ex: 3FA9C1D2)"><button class="btn btn-primary btn-sm" id="lookupBtn">Consultar</button></div>
-        </details>
       </section>
 
       <!-- 2. DATA -->
       <section class="step" data-step="2">
         <h2>Quando fica bom?</h2>
-        <p class="sub">Atendemos de segunda a sábado. Escolha um dia e um horário livre.</p>
+        <p class="sub">Escolha o dia e o horário de sua preferência. A Rafaela confirma com você no WhatsApp.</p>
         <div class="cal-head"><b id="calTitle"></b><div class="cal-nav"><button id="prevM">‹</button><button id="nextM">›</button></div></div>
         <div class="cal" id="cal"></div>
-        <div class="legend"><span><i style="background:#fdf6f2;border:1.5px solid var(--blush)"></i>Disponível</span><span><i style="background:var(--ink)"></i>Selecionado</span><span><i style="background:#eee"></i>Fechado</span></div>
+        <div class="legend"><span><i style="background:#fdf6f2;border:1.5px solid var(--blush)"></i>Atendemos</span><span><i style="background:var(--ink)"></i>Selecionado</span><span><i style="background:#eee"></i>Fechado</span></div>
         <div class="slots-wrap" id="slotsWrap" hidden><h3 id="slotsTitle"></h3><div class="slots" id="slots"></div></div>
       </section>
 
@@ -201,24 +202,33 @@
         <div class="field"><label for="fNotes">Observações (opcional)</label><textarea id="fNotes" rows="3" placeholder="Ex: cabelo bem comprido, alergia a algum produto, cor de esmalte..."></textarea></div>
       </section>
 
-      <!-- 4. PAGAMENTO -->
-      <section class="step" data-step="4">
+      <!-- 4. PAGAMENTO (com chave PIX) -->
+      <section class="step" data-step="4" id="payPix">
         <h2>Pague no PIX ⚡</h2>
-        <p class="sub">Seu horário fica reservado enquanto você paga. Depois é só enviar o comprovante.</p>
+        <p class="sub">Pague com o QR Code ou o copia e cola e depois mande o comprovante no WhatsApp da Rafaela.</p>
         <div class="pay">
-          <div><div class="qr"><img id="qrImg" alt="QR Code PIX"></div><p style="text-align:center;margin-top:10px" class="timer" id="timer">⏳ 30:00</p></div>
+          <div><div class="qr"><img id="qrImg" alt="QR Code PIX"></div></div>
           <div>
             <small style="color:var(--muted);font-weight:700" id="payLabel">VALOR A PAGAR</small>
             <div class="amount" id="payAmount"></div>
             <div class="copy"><input id="pixCode" readonly><button class="btn btn-primary btn-sm" id="copyBtn">Copiar</button></div>
-            <ol class="howto"><li>Abra o app do seu banco e escolha <b>PIX</b>.</li><li>Escaneie o QR Code ou use o <b>copia e cola</b>.</li><li>Confira o valor e o nome do recebedor e pague.</li></ol>
-            <label class="upload" id="uploadBox"><input type="file" id="receipt" accept="image/*,application/pdf"><span class="ic">📎</span><span><b id="upTitle">Anexar comprovante</b><br><small style="color:var(--muted)" id="upSub">Foto ou print do PIX (ajuda a confirmar mais rápido)</small></span></label>
-            <button class="btn btn-gold" style="width:100%" id="paidBtn">Já paguei — enviar para confirmação ✓</button>
+            <ol class="howto"><li>Abra o app do seu banco e escolha <b>PIX</b>.</li><li>Escaneie o QR Code ou use o <b>copia e cola</b>.</li><li>Confira o valor e o nome do recebedor e pague.</li><li>Toque no botão verde e <b>anexe o print do comprovante</b> na conversa.</li></ol>
+            <a class="btn wa-btn" id="waPaid" target="_blank" rel="noopener" style="margin-top:16px"><svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zM20.5 3.5C18.2 1.2 15.2 0 12 0 5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4z"/></svg> Já paguei — enviar comprovante</a>
           </div>
         </div>
       </section>
 
-      <!-- 5. STATUS -->
+      <!-- 4. SEM CHAVE PIX: pedido pelo WhatsApp -->
+      <section class="step" data-step="4b" id="payWa">
+        <div class="nopix">
+          <div class="big">💬</div>
+          <h2>Envie seu pedido</h2>
+          <p class="sub">Seu pedido vai pronto para o WhatsApp da Rafaela. Ela confirma o horário e te passa o PIX por lá.</p>
+          <a class="btn wa-btn" id="waAsk" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zM20.5 3.5C18.2 1.2 15.2 0 12 0 5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4z"/></svg> Enviar pedido no WhatsApp</a>
+        </div>
+      </section>
+
+      <!-- 5. ENVIADO -->
       <section class="step" data-step="5">
         <div class="status-hero" id="statusBox"></div>
       </section>
@@ -243,6 +253,9 @@
 <canvas class="confetti" id="confetti"></canvas>
 <div class="toast" id="toast"></div>
 
+<script src="js/config.js"></script>
+<script src="js/pix.js"></script>
+<script src="js/qr.js"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -250,19 +263,27 @@ const dur = (m) => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).pa
 const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 3200); };
 const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const fmtDate = (s) => new Date(s + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
-const CAT_IMG = { unhas: '/img/unha-nude-rosa.jpg', cabelo: '/img/cabelo-liso-2.jpg', cronograma: '/img/cabelo-brilho.jpg', sobrancelhas: '/img/sobrancelha-1.jpg' };
+const fmtShort = (s) => new Date(s + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
+const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const toHHMM = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const CAT_IMG = { unhas: 'img/unha-nude-rosa.jpg', cabelo: 'img/cabelo-liso-2.jpg', cronograma: 'img/cabelo-brilho.jpg', sobrancelhas: 'img/sobrancelha-1.jpg' };
 
-const state = { step: 1, cat: null, sel: new Set(), date: null, time: null, booking: null };
-let cfg;
+const cfg = { ...window.SITE, services: window.SITE.services.filter((s) => !s.hidden) };
+const state = { step: 1, cat: null, sel: new Set(), date: null, time: null, order: null };
 const params = new URLSearchParams(location.search);
 
 function selected() { return cfg.services.filter(s => state.sel.has(s.id)); }
-function totals() { const s = selected(); return { total: s.reduce((a, x) => a + x.price, 0), duration: s.reduce((a, x) => a + x.duration, 0) }; }
+function totals() {
+  const s = selected(), total = s.reduce((a, x) => a + x.price, 0);
+  const pct = Math.min(100, Math.max(1, Number(cfg.depositPercent) || 100));
+  return { total, duration: s.reduce((a, x) => a + x.duration, 0), amount: Math.round(total * pct) / 100 };
+}
 
 /* ---------------- passos ---------------- */
 function go(n) {
   state.step = n;
-  document.querySelectorAll('.step').forEach(s => s.classList.toggle('active', +s.dataset.step === n));
+  const key = n === 4 && !cfg.pixKey ? '4b' : String(n);
+  document.querySelectorAll('.step').forEach(s => s.classList.toggle('active', s.dataset.step === key));
   document.querySelectorAll('#progress .p').forEach(p => { const k = +p.dataset.s; p.classList.toggle('on', k === n); p.classList.toggle('done', k < n); p.querySelector('i').textContent = k < n ? '✓' : k; });
   $('#actions').style.display = n >= 4 ? 'none' : 'flex';
   $('#backBtn').style.visibility = n === 1 ? 'hidden' : 'visible';
@@ -274,10 +295,10 @@ function go(n) {
 function validate() {
   const ok = { 1: state.sel.size > 0, 2: !!state.time, 3: $('#fName').value.trim().length > 2 && $('#fPhone').value.replace(/\D/g, '').length >= 10 }[state.step];
   $('#nextBtn').disabled = !ok;
-  $('#nextBtn').textContent = state.step === 3 ? 'Ir para o pagamento →' : 'Continuar →';
+  $('#nextBtn').textContent = state.step === 3 ? (cfg.pixKey ? 'Ir para o pagamento →' : 'Revisar e enviar →') : 'Continuar →';
 }
 $('#backBtn').onclick = () => go(state.step - 1);
-$('#nextBtn').onclick = () => state.step === 3 ? createBooking() : go(state.step + 1);
+$('#nextBtn').onclick = () => state.step === 3 ? prepareOrder() : go(state.step + 1);
 ['#fName', '#fPhone'].forEach(s => $(s).addEventListener('input', validate));
 $('#fPhone').addEventListener('input', (e) => {
   let v = e.target.value.replace(/\D/g, '').slice(0, 11);
@@ -288,7 +309,7 @@ $('#fPhone').addEventListener('input', (e) => {
 function renderCats() {
   $('#cats').innerHTML = cfg.categories.map(c => {
     const n = cfg.services.filter(s => s.cat === c.id && state.sel.has(s.id)).length;
-    return `<button class="cat ${state.cat === c.id ? 'active' : ''}" data-c="${c.id}"><img src="${CAT_IMG[c.id]}" alt=""><b class="n ${n ? 'show' : ''}">${n}</b><span>${c.icon} ${c.name}<small>${c.desc}</small></span></button>`;
+    return `<button class="cat ${state.cat === c.id ? 'active' : ''}" data-c="${c.id}"><img src="${CAT_IMG[c.id] || 'img/logo.jpg'}" alt=""><b class="n ${n ? 'show' : ''}">${n}</b><span>${c.icon} ${c.name}<small>${c.desc}</small></span></button>`;
   }).join('');
 }
 function renderOpts() {
@@ -310,11 +331,11 @@ $('#opts').onclick = (e) => {
 /* ---------------- resumo ---------------- */
 function renderSummary() {
   const s = selected(), t = totals();
-  $('#sumItems').innerHTML = s.length ? s.map(x => `<div class="sum-row"><span>${x.name}</span><span>${brl(x.price)}</span></div>`).join('') : '<p class="sub" style="margin:0">Nenhum serviço escolhido ainda.</p>';
+  $('#sumItems').innerHTML = s.length ? s.map(x => `<div class="sum-row"><span>${x.name}</span><span>${x.fromPrice ? 'a partir de ' : ''}${brl(x.price)}</span></div>`).join('') : '<p class="sub" style="margin:0">Nenhum serviço escolhido ainda.</p>';
   $('#sumTotal').textContent = brl(t.total);
   $('#sumDur').textContent = s.length ? `Duração estimada: ${dur(t.duration)}` : '';
-  const pct = cfg.depositPercent;
-  $('#sumDeposit').textContent = pct < 100 && s.length ? `Pague agora ${pct}% de sinal (${brl(Math.round(t.total * pct) / 100)}) e o restante no salão.` : s.length ? 'Pagamento antecipado via PIX.' : '';
+  $('#sumDeposit').textContent = !s.length ? '' : !cfg.pixKey ? 'A Rafaela confirma e envia o PIX pelo WhatsApp.'
+    : t.amount < t.total ? `Pague agora ${cfg.depositPercent}% de sinal (${brl(t.amount)}) e o restante no salão.` : 'Pagamento antecipado via PIX.';
   const w = $('#sumWhen');
   if (state.date && state.time) { w.style.display = 'block'; w.innerHTML = `📅 ${fmtDate(state.date)}<br>🕐 ${state.time}`; } else w.style.display = 'none';
 }
@@ -322,123 +343,114 @@ function renderSummary() {
 /* ---------------- 2. calendário ---------------- */
 let view = new Date(); view.setDate(1);
 const MAX_DAYS = 60;
+function isOpen(dt) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const max = new Date(today); max.setDate(max.getDate() + MAX_DAYS);
+  return !!cfg.hours[dt.getDay()] && dt >= today && dt <= max && !cfg.blockedDates.includes(ymd(dt));
+}
 function renderCal() {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const max = new Date(today); max.setDate(max.getDate() + MAX_DAYS);
-  const mt = view.toLocaleDateString('pt-BR', { month: 'long' }); $('#calTitle').textContent = mt[0].toUpperCase() + mt.slice(1) + ' ' + view.getFullYear();
+  const mt = view.toLocaleDateString('pt-BR', { month: 'long' });
+  $('#calTitle').textContent = mt[0].toUpperCase() + mt.slice(1) + ' ' + view.getFullYear();
   $('#prevM').disabled = view.getFullYear() === today.getFullYear() && view.getMonth() === today.getMonth();
   $('#nextM').disabled = new Date(view.getFullYear(), view.getMonth() + 1, 1) > max;
-  const first = new Date(view), days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+  const days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
   let h = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(d => `<div class="dow">${d}</div>`).join('');
-  for (let i = 0; i < first.getDay(); i++) h += '<div></div>';
+  for (let i = 0; i < view.getDay(); i++) h += '<div></div>';
   for (let d = 1; d <= days; d++) {
     const dt = new Date(view.getFullYear(), view.getMonth(), d), key = ymd(dt);
-    const open = cfg.hours[dt.getDay()] && dt >= today && dt <= max && !cfg.blockedDates.includes(key);
+    const open = isOpen(dt) && slotsFor(key).length > 0;
     h += `<button class="d ${open ? 'av' : 'off'} ${+dt === +today ? 'today' : ''} ${state.date === key ? 'sel' : ''}" ${open ? `data-d="${key}"` : 'disabled'}>${d}</button>`;
   }
   $('#cal').innerHTML = h;
 }
+function slotsFor(date) {
+  const h = cfg.hours[new Date(date + 'T12:00:00').getDay()]; if (!h) return [];
+  const need = Math.max(15, totals().duration);
+  const now = new Date(), minStart = date === ymd(now) ? now.getHours() * 60 + now.getMinutes() + 60 : 0;
+  const out = [];
+  for (let t = toMin(h.open); t + need <= toMin(h.close); t += cfg.slotMinutes || 30) if (t >= minStart) out.push(toHHMM(t));
+  return out;
+}
 $('#prevM').onclick = () => { view.setMonth(view.getMonth() - 1); renderCal(); };
 $('#nextM').onclick = () => { view.setMonth(view.getMonth() + 1); renderCal(); };
-$('#cal').onclick = (e) => { const b = e.target.closest('[data-d]'); if (!b) return; state.date = b.dataset.d; state.time = null; renderCal(); loadSlots(); renderSummary(); validate(); };
-async function loadSlots() {
+$('#cal').onclick = (e) => { const b = e.target.closest('[data-d]'); if (!b) return; state.date = b.dataset.d; state.time = null; renderCal(); renderSlots(); renderSummary(); validate(); };
+function renderSlots() {
   $('#slotsWrap').hidden = false;
   $('#slotsTitle').textContent = 'Horários para ' + fmtDate(state.date);
-  $('#slots').innerHTML = '<div class="empty" style="grid-column:1/-1">Carregando…</div>';
-  const r = await fetch(`/api/availability?date=${state.date}&duration=${totals().duration}`).then(r => r.json());
-  $('#slots').innerHTML = r.slots.length ? r.slots.map(t => `<button class="slot ${state.time === t ? 'sel' : ''}" data-t="${t}">${t}</button>`).join('')
-    : '<div class="empty" style="grid-column:1/-1">Sem horários livres nesse dia para esses serviços 😕 Tente outro dia.</div>';
+  const sl = slotsFor(state.date);
+  $('#slots').innerHTML = sl.length ? sl.map(t => `<button class="slot ${state.time === t ? 'sel' : ''}" data-t="${t}">${t}</button>`).join('')
+    : '<div class="empty" style="grid-column:1/-1">Sem horários nesse dia para esses serviços 😕 Tente outro dia.</div>';
 }
 $('#slots').onclick = (e) => { const b = e.target.closest('.slot'); if (!b) return; state.time = b.dataset.t; document.querySelectorAll('.slot').forEach(s => s.classList.toggle('sel', s === b)); renderSummary(); validate(); };
 
-/* ---------------- 3 → 4. criar agendamento ---------------- */
-async function createBooking() {
-  $('#nextBtn').disabled = true; $('#nextBtn').textContent = 'Gerando PIX…';
-  const r = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-    name: $('#fName').value.trim(), phone: $('#fPhone').value, notes: $('#fNotes').value.trim(),
-    serviceIds: [...state.sel], date: state.date, time: state.time }) });
-  const b = await r.json();
-  if (!r.ok) { toast(b.error || 'Erro ao agendar'); validate(); if (r.status === 409) { state.time = null; go(2); loadSlots(); } return; }
-  localStorage.setItem('rx_booking', b.id);
-  history.replaceState(null, '', '/agendar?id=' + b.id);
-  showPayment(b);
+/* ---------------- 3 → 4. pedido + PIX ---------------- */
+function waLink(text) { return `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(text)}`; }
+function orderText(paid) {
+  const o = state.order, s = selected(), t = totals();
+  const lines = [
+    'Olá, Rafaela! Quero agendar pelo site 💖', '',
+    `*Pedido ${o.id}*`,
+    `👤 ${o.name}`,
+    `📱 ${o.phone}`,
+    `📅 ${fmtShort(state.date)} às ${state.time}`,
+    `💅 ${s.map(x => `${x.name} (${x.fromPrice ? 'a partir de ' : ''}${brl(x.price)})`).join(', ')}`,
+    `💰 Total: ${brl(t.total)}`
+  ];
+  if (o.notes) lines.push(`📝 ${o.notes}`);
+  lines.push('');
+  lines.push(paid ? `✅ Paguei ${brl(t.amount)} no PIX${t.amount < t.total ? ' (sinal)' : ''}. Segue o comprovante 👇` : 'Pode confirmar o horário e me enviar o PIX? 😊');
+  return lines.join('\n');
 }
-let timerInt;
-function showPayment(b) {
-  state.booking = b;
-  $('#qrImg').src = b.pix.qr; $('#pixCode').value = b.pix.code;
-  $('#payAmount').textContent = brl(b.amount);
-  $('#payLabel').textContent = b.amount < b.total ? `SINAL A PAGAR (total ${brl(b.total)})` : 'VALOR A PAGAR';
-  const end = new Date(b.createdAt).getTime() + b.pix.holdMinutes * 60000;
-  clearInterval(timerInt);
-  const tick = () => { const s = Math.max(0, Math.floor((end - Date.now()) / 1000)); $('#timer').textContent = s ? `⏳ Horário reservado por ${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : '⚠️ Reserva expirada — pague e envie, se o horário ainda estiver livre ele é seu'; };
-  tick(); timerInt = setInterval(tick, 1000);
+async function prepareOrder() {
+  state.order = {
+    id: 'RX' + Math.random().toString(36).slice(2, 6).toUpperCase(),
+    name: $('#fName').value.trim(), phone: $('#fPhone').value, notes: $('#fNotes').value.trim()
+  };
+  const t = totals();
+  if (cfg.pixKey) {
+    const code = pixPayload({ key: cfg.pixKey, name: cfg.pixName, city: cfg.pixCity, amount: t.amount, txid: state.order.id });
+    $('#pixCode').value = code;
+    $('#qrImg').src = await QRCodeLib.toDataURL(code, { margin: 1, width: 360, color: { dark: '#2b1a14', light: '#ffffff' } });
+    $('#payAmount').textContent = brl(t.amount);
+    $('#payLabel').textContent = t.amount < t.total ? `SINAL A PAGAR (total ${brl(t.total)})` : 'VALOR A PAGAR';
+    $('#waPaid').href = waLink(orderText(true));
+  } else {
+    $('#waAsk').href = waLink(orderText(false));
+  }
   go(4);
 }
 $('#copyBtn').onclick = async () => { try { await navigator.clipboard.writeText($('#pixCode').value); } catch { $('#pixCode').select(); document.execCommand('copy'); } $('#copyBtn').textContent = 'Copiado ✓'; toast('Código PIX copiado! Cole no app do banco.'); setTimeout(() => $('#copyBtn').textContent = 'Copiar', 2500); };
+['#waPaid', '#waAsk'].forEach(s => $(s).addEventListener('click', () => setTimeout(showSent, 400)));
 
-let receiptData = null;
-$('#receipt').onchange = async (e) => {
-  const f = e.target.files[0]; if (!f) return;
-  if (f.size > 6 * 1024 * 1024) return toast('Arquivo muito grande (máx. 6MB)');
-  receiptData = f.type.startsWith('image/') ? await shrink(f) : await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
-  $('#uploadBox').classList.add('ok'); $('#upTitle').textContent = 'Comprovante anexado ✓'; $('#upSub').textContent = f.name;
-};
-function shrink(file) {
-  return new Promise((res) => { const img = new Image(); img.onload = () => { const k = Math.min(1, 1400 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .82)); }; img.src = URL.createObjectURL(file); });
-}
-$('#paidBtn').onclick = async () => {
-  $('#paidBtn').disabled = true; $('#paidBtn').textContent = 'Enviando…';
-  const r = await fetch(`/api/bookings/${state.booking.id}/paid`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ receipt: receiptData }) });
-  const b = await r.json();
-  $('#paidBtn').disabled = false; $('#paidBtn').textContent = 'Já paguei — enviar para confirmação ✓';
-  if (!r.ok) return toast(b.error);
-  clearInterval(timerInt);
-  showStatus(b);
-};
-
-/* ---------------- 5. status ---------------- */
-let pollInt, lastStatus;
-function showStatus(b) {
+/* ---------------- 5. enviado ---------------- */
+function showSent() {
   go(5);
-  const when = `${fmtDate(b.date)} às ${b.time}`;
-  const items = b.services.map(s => s.name).join(', ');
-  const wa = `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(`Olá! Meu código de agendamento é ${b.id} (${when}).`)}`;
-  const V = {
-    aguardando_confirmacao: ['wait', '⏳', 'Pagamento enviado!', 'A Rafaela recebeu o aviso e vai conferir o seu PIX. Esta página atualiza sozinha assim que ela confirmar.'],
-    confirmado: ['ok', '✅', 'Horário confirmado!', 'Prontinho, está tudo certo. Te esperamos com aquele cafezinho ☕'],
-    recusado: ['bad', '⚠️', 'Pagamento não identificado', (b.rejectReason ? b.rejectReason + '. ' : '') + 'Não encontramos o seu PIX. Chame no WhatsApp que a gente resolve.'],
-    cancelado: ['bad', '✖️', 'Agendamento cancelado', 'Esse agendamento foi cancelado. Qualquer dúvida, chame no WhatsApp.'],
-    concluido: ['ok', '💖', 'Atendimento concluído', 'Obrigada pela visita! Volte sempre.']
-  }[b.status];
-  if (!V) return;
+  const s = selected(), t = totals(), when = `${fmtDate(state.date)} às ${state.time}`;
+  const link = cfg.pixKey ? $('#waPaid').href : $('#waAsk').href;
   $('#statusBox').innerHTML = `
-    <div class="status-ic ${V[0]}">${V[1]}</div>
-    <h2>${V[2]}</h2><p>${V[3]}</p>
+    <div class="status-ic ok">💌</div>
+    <h2>Pedido enviado!</h2>
+    <p>${cfg.pixKey ? 'Não esqueça de <b>anexar o print do comprovante</b> na conversa. ' : ''}A Rafaela vai confirmar seu horário pelo WhatsApp. Te esperamos com aquele cafezinho ☕</p>
     <div class="ticket">
-      <small style="color:var(--muted);font-weight:700">CÓDIGO DO AGENDAMENTO</small><div class="code">${b.id}</div>
+      <small style="color:var(--muted);font-weight:700">CÓDIGO DO PEDIDO</small><div class="code">${state.order.id}</div>
       <div class="sum-row" style="margin-top:12px"><span>Quando</span><span style="text-align:right">${when}</span></div>
-      <div class="sum-row"><span>Serviços</span><span style="text-align:right">${items}</span></div>
-      <div class="sum-row" style="border:0"><span>Pago</span><span>${brl(b.amount)}${b.amount < b.total ? ` <small>(restante ${brl(b.total - b.amount)} no salão)</small>` : ''}</span></div>
+      <div class="sum-row"><span>Serviços</span><span style="text-align:right">${s.map(x => x.name).join(', ')}</span></div>
+      <div class="sum-row" style="border:0"><span>Total</span><span>${brl(t.total)}</span></div>
     </div>
     <div style="display:flex;gap:10px;justify-content:center;margin-top:24px;flex-wrap:wrap">
-      <a class="btn btn-primary btn-sm" href="${wa}" target="_blank" rel="noopener">Falar no WhatsApp</a>
-      ${b.status === 'confirmado' ? `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${gcal(b)}">📅 Salvar na agenda</a>` : ''}
-      <a class="btn btn-ghost btn-sm" href="/">Voltar ao site</a>
+      <a class="btn btn-primary btn-sm" href="${link}" target="_blank" rel="noopener">O WhatsApp não abriu? Toque aqui</a>
+      <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${gcal()}">📅 Salvar na agenda</a>
+      <a class="btn btn-ghost btn-sm" href="./">Voltar ao site</a>
     </div>`;
-  if (b.status === 'confirmado' && lastStatus && lastStatus !== 'confirmado') confetti();
-  lastStatus = b.status;
-  clearInterval(pollInt);
-  if (b.status === 'aguardando_confirmacao') pollInt = setInterval(async () => {
-    const n = await fetch('/api/bookings/' + b.id).then(r => r.json());
-    if (n.status !== b.status) showStatus(n);
-  }, 5000);
+  confetti();
 }
-function gcal(b) {
-  const [y, m, d] = b.date.split('-'), [hh, mm] = b.time.split(':');
-  const s = new Date(+y, m - 1, +d, +hh, +mm), e = new Date(s.getTime() + b.duration * 60000);
+function gcal() {
+  const [y, m, d] = state.date.split('-'), [hh, mm] = state.time.split(':');
+  const s = new Date(+y, m - 1, +d, +hh, +mm), e = new Date(s.getTime() + totals().duration * 60000);
   const f = (x) => ymd(x).replace(/-/g, '') + 'T' + String(x.getHours()).padStart(2, '0') + String(x.getMinutes()).padStart(2, '0') + '00';
-  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Rafaela Xavier Espaço de Beleza')}&dates=${f(s)}/${f(e)}&details=${encodeURIComponent(b.services.map(x => x.name).join(', ') + ' — código ' + b.id)}`;
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Rafaela Xavier Espaço de Beleza')}&dates=${f(s)}/${f(e)}&details=${encodeURIComponent(selected().map(x => x.name).join(', ') + ' (a confirmar) — pedido ' + state.order.id)}`;
 }
 function confetti() {
   const c = $('#confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
@@ -447,27 +459,12 @@ function confetti() {
   let f = 0; (function loop() { x.clearRect(0, 0, c.width, c.height); P.forEach(p => { p.y += p.vy; p.x += p.vx; p.a += .1; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * .6); x.restore(); }); if (++f < 240) requestAnimationFrame(loop); else x.clearRect(0, 0, c.width, c.height); })();
 }
 
-async function openBooking(id) {
-  const r = await fetch('/api/bookings/' + id.trim().toUpperCase());
-  if (!r.ok) { toast('Agendamento não encontrado'); return false; }
-  const b = await r.json();
-  history.replaceState(null, '', '/agendar?id=' + b.id);
-  if (b.status === 'aguardando_pagamento') showPayment(b); else showStatus(b);
-  return true;
-}
-$('#lookupBtn').onclick = () => openBooking($('#lookupCode').value);
-
-/* ---------------- init ---------------- */
-fetch('/api/config').then(r => r.json()).then(async c => {
-  cfg = c;
-  const pre = params.get('s') && cfg.services.find(s => s.id === params.get('s'));
-  state.cat = pre ? pre.cat : (cfg.categories.find(x => x.id === params.get('cat')) || cfg.categories[0]).id;
-  if (pre) state.sel.add(pre.id);
-  renderCats(); renderOpts(); renderSummary();
-  if (!cfg.pixReady) toast('Pagamento PIX ainda não configurado pelo salão.');
-  if (params.get('id') && await openBooking(params.get('id'))) return;
-  go(1);
-});
+/* ---------------- início ---------------- */
+const pre = params.get('s') && cfg.services.find(s => s.id === params.get('s'));
+state.cat = pre ? pre.cat : (cfg.categories.find(x => x.id === params.get('cat')) || cfg.categories[0]).id;
+if (pre) state.sel.add(pre.id);
+renderCats(); renderOpts(); renderSummary();
+go(1);
 </script>
 </body>
 </html>

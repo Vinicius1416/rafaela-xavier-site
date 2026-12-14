@@ -1,0 +1,29 @@
+# Rafaela Xavier · Espaço de Beleza
+
+Site com serviços e preços, antes e depois, galeria, avaliações e **agendamento online**.
+Publicado pelo GitHub Pages, de graça e sem servidor.
+
+## Como o agendamento funciona
+1. A cliente escolhe os serviços, o dia e o horário e preenche nome e WhatsApp.
+2. **Com chave PIX configurada:** aparece o QR Code e o copia e cola com o valor certo. Ela paga e toca em "Já paguei": o pedido abre pronto no WhatsApp da Rafaela, e a cliente anexa o comprovante.
+3. **Sem chave PIX:** o pedido vai pronto para o WhatsApp, e a Rafaela envia o PIX por lá.
+4. A Rafaela confere o pagamento no banco e confirma o horário pelo WhatsApp.
+
+O site não bloqueia horários ocupados sozinho: a Rafaela confirma a disponibilidade quando recebe o pedido.
+
+## Como mudar preços, horários, PIX e WhatsApp
+Tudo fica em **[`js/config.js`](js/config.js)**:
+1. Abra o arquivo no GitHub e clique no lápis ✏️ (Edit).
+2. Altere o que precisar, por exemplo a chave PIX em `pixKey: ''`.
+3. Clique em **Commit changes**. Em 1 ou 2 minutos o site atualiza.
+
+Folgas e feriados vão em `blockedDates`, por exemplo `['2026-12-25']`.
+
+## Arquivos
+- `index.html`: página principal
+- `agendar.html`: agendamento
+- `js/config.js`: **configurações (edite aqui)**
+- `css/`, `img/`: visual e fotos
+
+## Versão com painel
+A versão com servidor, painel da profissional e notificações de pagamento está na branch [`versao-servidor`](../../tree/versao-servidor).
