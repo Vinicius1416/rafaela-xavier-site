@@ -187,7 +187,7 @@
       <!-- 2. DATA -->
       <section class="step" data-step="2">
         <h2>Quando fica bom?</h2>
-        <p class="sub">Escolha o dia e o horário de sua preferência. A Rafaela confirma com você no WhatsApp.</p>
+        <p class="sub">Escolha o dia e o horário. Ele é garantido quando seu pagamento é confirmado.</p>
         <div class="cal-head"><b id="calTitle"></b><div class="cal-nav"><button id="prevM">‹</button><button id="nextM">›</button></div></div>
         <div class="cal" id="cal"></div>
         <div class="legend"><span><i style="background:#fdf6f2;border:1.5px solid var(--blush)"></i>Atendemos</span><span><i style="background:var(--ink)"></i>Selecionado</span><span><i style="background:#eee"></i>Fechado</span></div>
@@ -197,7 +197,7 @@
       <!-- 3. DADOS -->
       <section class="step" data-step="3">
         <h2>Quase lá!</h2>
-        <p class="sub">Seus dados para a Rafaela confirmar o horário com você.</p>
+        <p class="sub">Seus dados para a Rafaela falar com você.</p>
         <div class="field"><label for="fName">Nome completo</label><input id="fName" autocomplete="name" placeholder="Como você se chama?"></div>
         <div class="field"><label for="fPhone">WhatsApp</label><input id="fPhone" autocomplete="tel" inputmode="tel" placeholder="(11) 90000-0000"></div>
         <div class="field"><label for="fNotes">Observações (opcional)</label><textarea id="fNotes" rows="3" placeholder="Ex: cabelo bem comprido, alergia a algum produto, cor de esmalte..."></textarea></div>
@@ -206,7 +206,7 @@
       <!-- 4. PAGAMENTO (com chave PIX) -->
       <section class="step" data-step="4" id="payPix">
         <h2>Pague no PIX ⚡</h2>
-        <p class="sub" id="paySub">Pague com o QR Code ou o copia e cola e depois mande o comprovante no WhatsApp da Rafaela.</p>
+        <p class="sub" id="paySub">Pague com o QR Code ou o copia e cola e depois avise a Rafaela no WhatsApp para ela confirmar o pagamento.</p>
         <div class="pay">
           <div><div class="qr"><img id="qrImg" alt="QR Code PIX"></div><p class="timer" id="timer" style="margin-top:10px" hidden></p></div>
           <div>
@@ -217,9 +217,9 @@
             <div id="payNuvem" hidden>
               <label class="upload" id="uploadBox"><input type="file" id="receipt" accept="image/*"><span class="ic">📎</span><span><b id="upTitle">Anexar comprovante</b><br><small style="color:var(--muted)">Print do PIX (ajuda a confirmar mais rápido)</small></span></label>
               <button class="btn btn-gold" id="paidBtn" style="width:100%">Já paguei ✓</button>
-              <button id="trocar" style="display:block;margin:14px auto 0;text-decoration:underline;font-size:14px;color:var(--muted)">Ainda não paguei, quero trocar o horário</button>
+              <button id="trocar" style="display:block;margin:14px auto 0;text-decoration:underline;font-size:14px;color:var(--muted)">Não quero mais este horário</button>
             </div>
-            <a class="btn wa-btn" id="waPaid" target="_blank" rel="noopener" style="margin-top:16px"><svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zM20.5 3.5C18.2 1.2 15.2 0 12 0 5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4z"/></svg> Já paguei — enviar comprovante</a>
+            <a class="btn wa-btn" id="waPaid" target="_blank" rel="noopener" style="margin-top:16px"><svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zM20.5 3.5C18.2 1.2 15.2 0 12 0 5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4z"/></svg> Já paguei, avisar no WhatsApp</a>
           </div>
         </div>
       </section>
@@ -228,9 +228,9 @@
       <section class="step" data-step="4b" id="payWa">
         <div class="nopix">
           <div class="big">💬</div>
-          <h2>Envie seu pedido</h2>
-          <p class="sub">Seu pedido vai pronto para o WhatsApp da Rafaela. Ela confirma o horário e te passa o PIX por lá.</p>
-          <a class="btn wa-btn" id="waAsk" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zM20.5 3.5C18.2 1.2 15.2 0 12 0 5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4z"/></svg> Enviar pedido no WhatsApp</a>
+          <h2>Falta só o pagamento</h2>
+          <p class="sub">O PIX pelo site ainda está sendo configurado. Por enquanto, fale com a Rafaela no WhatsApp para pagar.</p>
+          <a class="btn wa-btn" id="waAsk" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zM20.5 3.5C18.2 1.2 15.2 0 12 0 5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4z"/></svg> Pagar pelo WhatsApp</a>
         </div>
       </section>
 
@@ -261,6 +261,7 @@
 
 <script src="js/config.js"></script>
 <script src="js/supabase-config.js"></script>
+<script src="js/demo.js"></script>
 <script src="js/carregar.js"></script>
 <script src="js/pix.js"></script>
 <script src="js/qr.js"></script>
@@ -403,11 +404,11 @@ async function renderSlots() {
 $('#slots').onclick = (e) => { const b = e.target.closest('.slot'); if (!b) return; state.time = b.dataset.t; document.querySelectorAll('.slot').forEach(s => s.classList.toggle('sel', s === b)); renderSummary(); validate(); };
 
 /* ---------------- 3 → 4. pedido + PIX ---------------- */
-function waLink(text) { return `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(text)}`; }
+function waLink(text) { if (window.DEMO) text = '[TESTE]\n' + text; return `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(text)}`; }
 function orderText(paid) {
   const o = state.order, s = selected(), t = totals();
   const lines = [
-    'Olá, Rafaela! Quero agendar pelo site 💖', '',
+    'Olá, Rafaela! Fiz um agendamento pelo site 💖', '',
     `*Pedido ${o.id}*`,
     `👤 ${o.name}`,
     `📱 ${o.phone}`,
@@ -417,7 +418,7 @@ function orderText(paid) {
   ];
   if (o.notes) lines.push(`📝 ${o.notes}`);
   lines.push('');
-  lines.push(paid ? `✅ Paguei ${brl(t.amount)} no PIX${t.amount < t.total ? ' (sinal)' : ''}. Segue o comprovante 👇` : 'Pode confirmar o horário e me enviar o PIX? 😊');
+  lines.push(paid ? `✅ Fiz o PIX de ${brl(t.amount)}${t.amount < t.total ? ' (sinal)' : ''}.\nPode confirmar meu pagamento?` : 'Quero fazer o pagamento.');
   return lines.join('\n');
 }
 async function prepareOrder() {
@@ -450,7 +451,7 @@ function showSent() {
   $('#statusBox').innerHTML = `
     <div class="status-ic ok">💌</div>
     <h2>Pedido enviado!</h2>
-    <p>${cfg.pixKey ? 'Não esqueça de <b>anexar o print do comprovante</b> na conversa. ' : ''}A Rafaela vai confirmar seu horário pelo WhatsApp. Te esperamos com aquele cafezinho ☕</p>
+    <p>${cfg.pixKey ? 'Não esqueça de <b>anexar o print do comprovante</b> na conversa. ' : ''}A Rafaela vai conferir o pagamento e responder no WhatsApp. Te esperamos com aquele cafezinho ☕</p>
     <div class="ticket">
       <small style="color:var(--muted);font-weight:700">CÓDIGO DO PEDIDO</small><div class="code">${state.order.id}</div>
       <div class="sum-row" style="margin-top:12px"><span>Quando</span><span style="text-align:right">${when}</span></div>
@@ -506,7 +507,8 @@ async function abrirPedido(id) {
 }
 async function mostrarPedido(p) {
   const antes = atual && atual.id === p.id ? atual.status : null;
-  atual = p; if (antes === p.status) return;
+  const mudouAviso = atual && atual.id === p.id && atual.atrasado !== p.atrasado;
+  atual = p; if (antes === p.status && !mudouAviso) return;
   clearInterval(relogio);
   const cod = 'RX' + p.id.slice(0, 6).toUpperCase(), hora = toHHMM(p.ini), nomes = p.servicos.map(s => s.nome).join(', ');
   const msg = (fim) => waLink(`Olá, Rafaela! Agendei pelo site 💖\n\n*Pedido ${cod}*\n👤 ${p.nome}\n📅 ${fmtShort(p.dia)} às ${hora}\n💅 ${nomes}\n\n${fim}`);
@@ -515,17 +517,24 @@ async function mostrarPedido(p) {
     const code = pixPayload({ key: cfg.pixKey, name: cfg.pixName, city: cfg.pixCity, amount: p.valor, txid: cod });
     $('#pixCode').value = code; $('#payAmount').textContent = brl(p.valor);
     $('#payLabel').textContent = p.valor < p.total ? `SINAL A PAGAR (total ${brl(p.total)})` : 'VALOR A PAGAR';
-    $('#paySub').textContent = `Seu horário: ${fmtDate(p.dia)} às ${hora}. Ele fica reservado enquanto você paga.`;
+    $('#paySub').textContent = `Seu horário: ${fmtDate(p.dia)} às ${hora}. Ele já está reservado para você.`;
     $('#passo4').innerHTML = 'Volte aqui e toque em <b>Já paguei</b>.';
     $('#payNuvem').hidden = false; $('#waPaid').style.display = 'none'; $('#summary').style.visibility = 'hidden';
-    const tick = () => { const s = Math.floor((p.venceEm - Date.now()) / 1000), v = s <= 0; $('#timer').hidden = false; $('#timer').textContent = v ? '⚠️ A reserva venceu. Se ainda não pagou, escolha o horário de novo.' : `⏳ Reservado por ${toHHMM(s)}`; };
+    const tick = () => {
+      const s = Math.floor((p.venceEm - Date.now()) / 1000), fim = new Date(p.venceEm);
+      const ate = `${fim.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })} às ${toHHMM(fim.getHours() * 60 + fim.getMinutes())}`;
+      $('#timer').hidden = false;
+      $('#timer').textContent = s <= 0 ? '⚠️ A reserva venceu e o horário foi liberado. Se ainda não pagou, escolha o horário de novo.'
+        : p.atrasado ? `⚠️ Seu pagamento ainda não chegou. Ainda quer esse horário? Pague até ${ate} ou toque em "Não quero mais este horário".`
+        : s < 3600 ? `⏳ Reservado por ${toHHMM(s)}` : `⏳ Reservado para você até ${ate}`;
+    };
     tick(); relogio = setInterval(tick, 1000);
     $('#qrImg').src = await QRCodeLib.toDataURL(code, { margin: 1, width: 360, color: { dark: '#2b1a14', light: '#ffffff' } });
     return go(4);
   }
   const V = {
-    aguardando_confirmacao: ['wait', '⏳', p.semPix ? 'Pedido enviado!' : 'Pagamento avisado!', p.semPix ? 'A Rafaela vai confirmar o horário e combinar o pagamento com você. Esta página atualiza sozinha.' : 'A Rafaela vai conferir o PIX e confirmar seu horário. Esta página atualiza sozinha.', p.semPix ? 'Pode confirmar meu horário e me passar o PIX? 😊' : `✅ Paguei ${brl(p.valor)} no PIX. Pode confirmar?`],
-    confirmado: ['ok', '✅', 'Horário confirmado!', 'Está tudo certo. Te esperamos com aquele cafezinho ☕', 'Tenho uma dúvida sobre meu horário.'],
+    aguardando_confirmacao: ['wait', '⏳', p.semPix ? 'Pedido enviado!' : 'Falta só confirmar o pagamento', p.semPix ? 'A Rafaela vai confirmar o horário e combinar o pagamento com você. Esta página atualiza sozinha.' : 'Seu horário está reservado. Toque no botão para avisar a Rafaela no WhatsApp. Quando ela confirmar o pagamento, esta página atualiza sozinha.', p.semPix ? 'Quero fazer o pagamento.' : `✅ Fiz o PIX de ${brl(p.valor)}${p.valor < p.total ? ' (sinal)' : ''}.\nPode confirmar meu pagamento?`],
+    confirmado: ['ok', '✅', 'Pagamento confirmado!', 'Seu dia e horário estão reservados. Te esperamos com aquele cafezinho ☕', 'Tenho uma dúvida sobre meu horário.'],
     recusado: ['bad', '⚠️', 'Pedido não confirmado', (p.motivo ? p.motivo + '. ' : '') + 'Chame a Rafaela no WhatsApp para resolver.', 'Meu pedido não foi confirmado. Podemos resolver?'],
     cancelado: ['bad', '✖️', 'Agendamento cancelado', 'Se quiser, escolha outro horário.', 'Quero remarcar meu horário.'],
     concluido: ['ok', '💖', 'Atendimento concluído', 'Obrigada pela visita! Volte sempre.', 'Quero marcar de novo!']
@@ -542,9 +551,11 @@ async function mostrarPedido(p) {
       <div class="sum-row" style="border:0"><span>Total</span><span>${brl(p.total)}</span></div>
     </div>
     <div style="display:flex;gap:10px;justify-content:center;margin-top:24px;flex-wrap:wrap">
-      <a class="btn wa-btn" href="${esc(msg(V[4]))}" target="_blank" rel="noopener">Falar com a Rafaela no WhatsApp</a>
+      <a class="btn wa-btn" href="${esc(msg(V[4]))}" target="_blank" rel="noopener">${p.status === 'aguardando_confirmacao' && !p.semPix ? 'Avisar que paguei no WhatsApp' : 'Falar com a Rafaela no WhatsApp'}</a>
       <a class="btn btn-ghost btn-sm" href="agendar.html">Novo agendamento</a><a class="btn btn-ghost btn-sm" href="./">Voltar ao site</a>
     </div>`;
+  const y = $('#statusBox').getBoundingClientRect().top + scrollY - 90;
+  scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
   if (p.status === 'confirmado' && antes) confetti();
 }
 $('#receipt').onchange = (e) => {
@@ -566,7 +577,7 @@ $('#paidBtn').onclick = async () => {
   b.disabled = false; b.textContent = 'Já paguei ✓';
 };
 $('#trocar').onclick = async () => {
-  if (!confirm('Você ainda não pagou, certo? O horário será liberado.')) return;
+  if (!confirm('Você ainda não pagou, certo? O horário será liberado para outra pessoa.')) return;
   pararOuvir && pararOuvir();
   try { await N.desistir(atual.id); } catch (e) { console.warn(e); }
   localStorage.removeItem('rx_pedido'); location.href = 'agendar.html';
@@ -578,7 +589,7 @@ $('#trocar').onclick = async () => {
   cfg = { ...site, services: site.services.filter((s) => !s.hidden) };
   if (window.SUPABASE) {
     try {
-      await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'js/nuvem.js'; s.onload = ok; s.onerror = erro; document.head.append(s); });
+      if (!window.DEMO) await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'js/nuvem.js'; s.onload = ok; s.onerror = erro; document.head.append(s); });
       N = NuvemCliente();
     } catch (e) { console.warn(e); } // sem o painel, segue pelo WhatsApp
   }
@@ -588,7 +599,8 @@ $('#trocar').onclick = async () => {
   renderCats(); renderOpts(); renderSummary();
   if (N && params.get('pedido')) return abrirPedido(params.get('pedido'));
   const ult = N && localStorage.getItem('rx_pedido');
-  if (ult) { $('#meuPedido').hidden = false; $('#meuPedido a').href = 'agendar.html?pedido=' + encodeURIComponent(ult); }
+  if (ult) { $('#meuPedido').hidden = false; $('#meuPedido a').href = 'agendar.html?pedido=' + encodeURIComponent(ult);
+    N.ver(ult).then(p => { if (p.status === 'aguardando_pagamento' && p.venceEm > Date.now()) $('#meuPedido a').textContent = '⚠️ Você tem um horário reservado esperando o pagamento. Toque para pagar ou liberar.'; }).catch(() => {}); }
   go(1);
 })();
 </script>

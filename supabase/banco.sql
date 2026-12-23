@@ -37,8 +37,10 @@ create table if not exists public.pedidos (
   criado timestamptz not null default now(),
   pago_em timestamptz,
   confirmado_em timestamptz,
-  mudou timestamptz not null default now()
+  mudou timestamptz not null default now(),
+  vence timestamptz                           -- até quando o horário fica preso sem pagamento
 );
+alter table public.pedidos add column if not exists vence timestamptz;
 create index if not exists pedidos_dia on public.pedidos (dia);
 create index if not exists pedidos_mudou on public.pedidos (mudou);
 create index if not exists pedidos_criado on public.pedidos (criado);
@@ -75,16 +77,17 @@ create policy "admin le" on public.pedidos for select to authenticated using ((s
 drop policy if exists "admin le" on public.comprovantes;
 create policy "admin le" on public.comprovantes for select to authenticated using ((select public.eh_admin()));
 
--- O horário está preso por este pedido? (sem pagamento, só por 30 minutos)
+-- O horário está preso por este pedido? (sem pagamento, só até a data em "vence")
 create or replace function public.ocupa(p public.pedidos) returns boolean language sql stable set search_path = '' as $$
   select p.reserva and (p.status in ('aguardando_confirmacao','confirmado','concluido')
-    or (p.status = 'aguardando_pagamento' and p.criado > now() - interval '30 minutes'));
+    or (p.status = 'aguardando_pagamento' and coalesce(p.vence, p.criado + interval '30 minutes') > now()));
 $$;
 create or replace function public.tem_choque(p_dia date, p_ini int, p_fim int, p_menos uuid) returns boolean language sql stable set search_path = '' as $$
   select exists (select 1 from public.pedidos p where p.dia = p_dia and p.ini < p_fim and p.fim > p_ini and p.id is distinct from p_menos and public.ocupa(p));
 $$;
 
-create or replace view public.painel with (security_invoker = on) as
+drop view if exists public.painel;
+create view public.painel with (security_invoker = on) as
   select p.*, not p.reserva as conflito from public.pedidos p;
 
 -- ---------------- Usado pelas clientes ----------------
@@ -111,7 +114,7 @@ begin
     or p_dia + make_interval(mins => p_ini) < agora + interval '45 minutes' or p_dia > agora::date + 61 then raise exception 'fora_do_horario'; end if;
 
   -- freio contra abuso
-  if (select count(*) from public.pedidos where fone = p_fone and not manual and status in ('aguardando_pagamento','aguardando_confirmacao') and criado > now() - interval '30 minutes') >= 3
+  if (select count(*) from public.pedidos p where p.fone = p_fone and not p.manual and p.status in ('aguardando_pagamento','aguardando_confirmacao') and p.dia >= agora::date and public.ocupa(p)) >= 3
     or (select count(*) from public.pedidos where not manual and criado > now() - interval '1 hour') >= 40 then raise exception 'muitos_pedidos'; end if;
 
   perform pg_advisory_xact_lock(hashtext(p_dia::text)); -- um pedido por vez em cada dia
@@ -119,8 +122,10 @@ begin
 
   com_pix := coalesce(c->>'pixKey', '') <> '';
   v_valor := round(v_total * least(100, greatest(1, (c->>'depositPercent')::numeric)) / 100, 2);
-  insert into public.pedidos (nome, fone, obs, servicos, dia, ini, fim, total, valor, sem_pix, status)
+  insert into public.pedidos (nome, fone, obs, servicos, dia, ini, fim, total, valor, sem_pix, vence, status)
     values (trim(p_nome), p_fone, coalesce(p_obs, ''), itens, p_dia, p_ini, p_ini + v_dur, v_total, v_valor, not com_pix,
+      -- sem pagamento, o horário fica preso por 2 dias, mas é liberado 3 horas antes do atendimento (mínimo de 30 min para pagar)
+      least(now() + interval '48 hours', greatest(now() + interval '30 minutes', (p_dia + make_interval(mins => p_ini)) at time zone 'America/Sao_Paulo' - interval '3 hours')),
       case when com_pix then 'aguardando_pagamento' else 'aguardando_confirmacao' end)
     returning id into v_id;
   return v_id;
@@ -129,7 +134,8 @@ end $$;
 -- O código é longo e impossível de adivinhar: só quem fez o pedido consegue ver.
 create or replace function public.ver_pedido(p_id uuid) returns json language sql stable security definer set search_path = '' as $$
   select json_build_object('id', id, 'nome', nome, 'servicos', servicos, 'dia', dia, 'ini', ini, 'fim', fim, 'total', total, 'valor', valor, 'semPix', sem_pix,
-    'status', status, 'motivo', motivo, 'restam', extract(epoch from criado + interval '30 minutes' - now())::int)
+    'status', status, 'motivo', motivo, 'atrasado', criado < now() - interval '24 hours',
+    'restam', extract(epoch from coalesce(vence, criado + interval '30 minutes') - now())::int)
   from public.pedidos where id = p_id;
 $$;
 

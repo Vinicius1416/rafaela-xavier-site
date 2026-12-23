@@ -171,7 +171,8 @@
       <button class="tab" data-p="config">⚙️ Configurações</button>
     </div>
 
-    <section class="pane active" id="p-conferir"><div class="list" id="listPend"></div></section>
+    <section class="pane active" id="p-conferir"><div class="list" id="listPend"></div>
+      <div id="boxEspera" hidden><h3 style="font-family:var(--display);font-size:28px;margin:30px 0 4px">Reservados, sem pagamento</h3><p style="color:var(--muted);margin-bottom:12px">O horário fica fechado por até 2 dias esperando o PIX. Depois é liberado sozinho.</p><div class="list" id="listEspera"></div></div></section>
 
     <section class="pane" id="p-agenda">
       <div class="panel" style="margin-bottom:24px">
@@ -242,6 +243,7 @@
 
 <script src="js/config.js"></script>
 <script src="js/supabase-config.js"></script>
+<script src="js/demo.js"></script>
 <script src="js/carregar.js"></script>
 <script src="js/supabase.js"></script>
 <script src="js/nuvem.js"></script>
@@ -254,7 +256,7 @@ const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, 
 const fmtD = (s) => new Date(s + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
 const hhmm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-const ago = (ms) => { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? 'agora' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)}h` : `há ${Math.round(m / 1440)} dias`; };
+const ago = (ms) => { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? 'agora' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)}h` : m < 2160 ? 'há 1 dia' : `há ${Math.round(m / 1440)} dias`; };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LABEL = { aguardando_pagamento: 'Aguardando pagamento', aguardando_confirmacao: 'Para conferir', confirmado: 'Confirmado', recusado: 'Recusado', cancelado: 'Cancelado', concluido: 'Concluído', expirado: 'Expirado' };
 const codigo = (b) => 'RX' + b.id.slice(0, 6).toUpperCase();
@@ -268,7 +270,7 @@ let N, C, pedidos = [], unseen = 0, vistos = null, vivo, dia;
 /* ---------------- entrada ---------------- */
 (async () => {
   C = await window.SITE_PRONTO;
-  if (!window.SUPABASE) { $('#loginForm').innerHTML = '<img src="img/logo.jpg" alt=""><h1>Painel</h1><p style="color:var(--muted)">O painel ainda não foi ligado ao banco de dados. Siga o arquivo supabase/PASSO-A-PASSO.md.</p>'; return; }
+  if (!window.SUPABASE) { $('#loginForm').innerHTML = '<img src="img/logo.jpg" alt=""><h1>Painel</h1><p style="color:var(--muted)">O painel ainda não foi ligado ao banco de dados. Siga o arquivo supabase/PASSO-A-PASSO.md.</p><a class="btn btn-primary" style="width:100%" href="admin.html?demo">Ver demonstração</a>'; return; }
   N = NuvemAdmin();
   N.aoEntrar(async (u) => {
     vivo && vivo.parar(); vivo = null; vistos = null;
@@ -298,12 +300,21 @@ function chegou(lista) {
   const novos = vistos ? pend.filter(b => !vistos.has(b.id)) : [];
   vistos = vistos || new Set(); pend.forEach(b => vistos.add(b.id));
   render(new Set(novos.map(b => b.id)));
-  novos.forEach(avisar);
+  novos.forEach(b => avisar(b, b.semPix ? `📅 ${b.nome} pediu um horário` : `💸 ${b.nome} avisou que pagou ${brl(b.valor)}`));
+  verAtrasados();
 }
-async function avisar(b) {
+const esperando = (b) => b.status === 'aguardando_pagamento' && b.vence > Date.now();
+const atrasado = (b) => esperando(b) && Date.now() - b.criado > 24 * 3600000;
+function verAtrasados() { // avisa uma vez por reserva parada há mais de 1 dia
+  const ja = JSON.parse(localStorage.getItem('rx_atrasados') || '[]'), l = pedidos.filter(b => atrasado(b) && !ja.includes(b.id));
+  if (!l.length) return;
+  localStorage.setItem('rx_atrasados', JSON.stringify([...ja, ...l.map(b => b.id)].slice(-200)));
+  l.forEach(b => avisar(b, `⏰ ${b.nome} reservou há mais de 1 dia e não pagou`));
+}
+setInterval(() => { if (vivo) { render(); verAtrasados(); } }, 60000);
+async function avisar(b, t) {
   unseen++; $('#bellN').textContent = unseen; $('#bellN').classList.add('show');
   chime(); if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-  const t = b.semPix ? `📅 ${b.nome} pediu um horário` : `💸 ${b.nome} avisou que pagou ${brl(b.valor)}`;
   toast(t);
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   const o = { body: `${nomes(b)} · ${quando(b)}`, icon: 'img/logo.jpg', tag: b.id, requireInteraction: true };
@@ -332,15 +343,17 @@ function chime() {
 /* ---------------- telas ---------------- */
 const total$ = (b) => Number(b.total), pago$ = (b) => Number(b.valor_pago);
 function pagto(b) { // [cor, texto]
+  if (b.status === 'aguardando_pagamento') return ['aguardando_pagamento', 'Esperando PIX'];
   if (b.status === 'aguardando_confirmacao' && !b.semPix) return ['aguardando_confirmacao', 'Conferir PIX'];
   if (pago$(b) >= total$(b)) return ['confirmado', 'Pago'];
   return pago$(b) > 0 ? ['aguardando_confirmacao', `Sinal pago · falta ${brl(total$(b) - pago$(b))}`] : ['recusado', 'Não pago'];
 }
 function card(b, novo) {
-  const st = b.status === 'aguardando_pagamento' && Date.now() - b.criado > 30 * 60000 ? 'expirado' : b.status;
+  const st = b.status === 'aguardando_pagamento' && !esperando(b) ? 'expirado' : b.status;
   const id = esc(b.id), pend = b.status === 'aguardando_confirmacao';
   let btns = '';
-  if (pend || b.status === 'aguardando_pagamento') btns = `<button class="btn btn-ok btn-sm" data-a="confirmar" data-id="${id}">✓ ${b.semPix ? 'Confirmar horário' : 'Pagamento recebido — confirmar'}</button><button class="btn btn-bad btn-sm" data-a="recusar" data-id="${id}">✕ ${b.semPix ? 'Recusar' : 'Não recebi'}</button>`;
+  if (b.status === 'aguardando_pagamento') btns = `<a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="${esc(wa(b, `Oi, ${nome1(b)}! Seu horário de ${quando(b)} está reservado, mas o pagamento ainda não chegou. Ainda quer esse horário? Se sim, é só fazer o PIX pelo site. Se não, me avisa que eu libero 💖`))}">Perguntar no WhatsApp</a><button class="btn btn-ok btn-sm" data-a="confirmar" data-id="${id}">✓ Já recebi</button><button class="btn btn-bad btn-sm" data-a="recusar" data-id="${id}">Liberar horário</button>`;
+  if (pend) btns = `<button class="btn btn-ok btn-sm" data-a="confirmar" data-id="${id}">✓ ${b.semPix ? 'Confirmar horário' : 'Confirmar pagamento'}</button><button class="btn btn-bad btn-sm" data-a="recusar" data-id="${id}">✕ ${b.semPix ? 'Recusar' : 'Não recebi'}</button>`;
   if (b.status === 'confirmado') btns = `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${esc(wa(b, `Oi, ${nome1(b)}! Passando para lembrar do seu horário: ${quando(b)}, no Rafaela Xavier Espaço de Beleza 💖`))}">Lembrar no WhatsApp</a><button class="btn btn-ghost btn-sm" data-a="concluir" data-id="${id}">Concluído</button><button class="btn btn-bad btn-sm" data-a="cancelar" data-id="${id}">Cancelar</button>`;
   const atendido = ['confirmado', 'concluido'].includes(b.status), [cor, txt] = pagto(b);
   if (atendido) btns = (pago$(b) < total$(b) ? `<button class="btn btn-ok btn-sm" data-a="pago" data-id="${id}">💰 Recebi ${brl(total$(b) - pago$(b))}</button>` : (b.semPix || Number(b.valor) < total$(b)) ? `<button class="btn btn-ghost btn-sm" data-a="naopago" data-id="${id}">Desfazer pagamento</button>` : '') + btns;
@@ -353,6 +366,8 @@ function card(b, novo) {
         ${b.obs ? `<span>📝 ${esc(b.obs)}</span>` : ''}
         ${b.motivo ? `<span>Motivo: ${esc(b.motivo)}</span>` : ''}
         ${pend && b.conflito ? '<span class="alerta">⚠️ Este horário já está com outra cliente. Combine outro horário com ela pelo WhatsApp.</span>' : ''}
+        ${atrasado(b) ? '<span class="alerta">⏰ Mais de 1 dia sem pagar. Pergunte se ainda quer ou libere o horário.</span>' : ''}
+        ${esperando(b) ? `<span>⏳ Se não pagar, libera sozinho ${esc(new Date(b.vence).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</span>` : ''}
         <small style="color:var(--muted)">${b.manual ? 'Marcado por você ' + ago(b.criado) : b.pagoEm ? 'Avisou o pagamento ' + ago(b.pagoEm) : 'Criado ' + ago(b.criado)}${pend ? (b.semPix ? ' · sem PIX no site: combine o pagamento' : b.comFoto ? '' : ' · sem comprovante: confira no extrato') : ''}</small>
         ${b.comFoto ? `<button class="btn btn-ghost btn-sm" style="justify-self:start;margin-top:6px" data-a="foto" data-id="${id}">📎 Ver comprovante</button>` : ''}
       </div></div>
@@ -371,6 +386,8 @@ function render(novos = new Set()) {
   $('#tPend').hidden = !pend.length; $('#tPend').textContent = pend.length;
   document.title = (pend.length ? `(${pend.length}) ` : '') + 'Painel · Rafaela Xavier';
   $('#listPend').innerHTML = pend.map(b => card(b, novos.has(b.id))).join('') || '<div class="empty"><b>🎉</b>Nada para conferir agora.<br>Quando alguém pagar, o aviso aparece aqui.</div>';
+  const esp = pedidos.filter(esperando).sort((a, b) => a.vence - b.vence);
+  $('#boxEspera').hidden = !esp.length; $('#listEspera').innerHTML = esp.map(b => card(b)).join('');
   $('#listNext').innerHTML = conf.filter(b => b.dia >= hoje).sort((a, b) => a.dia.localeCompare(b.dia) || a.ini - b.ini).map(b => card(b)).join('') || '<div class="empty">Nenhum horário confirmado ainda.</div>';
   renderAll(); renderWeek(); renderDia();
 }
@@ -382,7 +399,7 @@ $('#q').oninput = renderAll; $('#fStatus').onchange = renderAll;
 
 function renderDia() {
   dia = dia || ymd(new Date());
-  const l = pedidos.filter(b => b.dia === dia && ['confirmado', 'concluido', 'aguardando_confirmacao'].includes(b.status)).sort((a, b) => a.ini - b.ini);
+  const l = pedidos.filter(b => b.dia === dia && (esperando(b) || ['confirmado', 'concluido', 'aguardando_confirmacao'].includes(b.status))).sort((a, b) => a.ini - b.ini);
   const pago = l.reduce((a, b) => a + pago$(b), 0), tot = l.reduce((a, b) => a + total$(b), 0);
   $('#diaTit').textContent = (dia === ymd(new Date()) ? 'Hoje, ' : '') + new Date(dia + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
   $('#diaSel').value = dia;
@@ -401,8 +418,8 @@ function renderWeek() {
   const days = [...Array(n)].map((_, i) => { const d = new Date(wStart); d.setDate(d.getDate() + i); return d; });
   $('#weekTitle').textContent = `${days[0].toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })} – ${days[n - 1].toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })}`;
   $('#week').innerHTML = days.map(d => {
-    const k = ymd(d), ev = pedidos.filter(b => b.dia === k && ['confirmado', 'aguardando_confirmacao', 'concluido'].includes(b.status)).sort((a, b) => a.ini - b.ini);
-    return `<div class="day ${k === hoje ? 'today' : ''}" data-dia="${k}" style="cursor:pointer"><h4>${d.toLocaleDateString('pt-BR', { weekday: 'short' })}<span>${d.getDate()}</span></h4>${ev.map(b => `<div class="ev ${b.status === 'aguardando_confirmacao' ? 'p' : ''}"><b>${hhmm(b.ini)}–${hhmm(b.fim)} · ${esc(nome1(b))}</b>${esc(nomes(b))}</div>`).join('') || '<small style="color:#a08f86">Livre</small>'}</div>`;
+    const k = ymd(d), ev = pedidos.filter(b => b.dia === k && (esperando(b) || ['confirmado', 'aguardando_confirmacao', 'concluido'].includes(b.status))).sort((a, b) => a.ini - b.ini);
+    return `<div class="day ${k === hoje ? 'today' : ''}" data-dia="${k}" style="cursor:pointer"><h4>${d.toLocaleDateString('pt-BR', { weekday: 'short' })}<span>${d.getDate()}</span></h4>${ev.map(b => `<div class="ev ${b.status.startsWith('aguardando') ? 'p' : ''}"><b>${hhmm(b.ini)}–${hhmm(b.fim)} · ${esc(nome1(b))}</b>${esc(nomes(b))}</div>`).join('') || '<small style="color:#a08f86">Livre</small>'}</div>`;
   }).join('');
 }
 const semana = (n) => { wStart.setDate(wStart.getDate() + n); renderWeek(); };
@@ -416,7 +433,7 @@ document.addEventListener('click', async (e) => {
   const a = e.target.closest('[data-a]'); if (!a) return;
   const b = pedidos.find(x => x.id === a.dataset.id), act = a.dataset.a; if (!b) return;
   let motivo = '';
-  if (act === 'recusar') { motivo = prompt('Motivo (a cliente vai ver):', b.semPix ? 'Horário indisponível' : 'Pagamento não identificado'); if (motivo === null) return; }
+  if (act === 'recusar') { motivo = prompt('Motivo (a cliente vai ver):', b.semPix ? 'Horário indisponível' : b.status === 'aguardando_pagamento' ? 'O pagamento não foi feito' : 'Pagamento não identificado'); if (motivo === null) return; }
   if (act === 'cancelar' && !confirm('Cancelar este agendamento e liberar o horário?')) return;
   a.disabled = true;
   try {
@@ -425,7 +442,7 @@ document.addEventListener('click', async (e) => {
       if (!/^data:image\/(jpeg|png|webp);base64,/.test(f || '')) return toast('Não foi possível abrir o comprovante.');
       const i = new Image(); i.src = f; $('#lb').replaceChildren(i); $('#lb').classList.add('open');
     }
-    if (act === 'confirmar') { await N.confirmar(b.id); oferecerWa('Horário confirmado ✅', b, `Oi, ${nome1(b)}! Seu horário está confirmado ✅\n\n📅 ${quando(b)}\n💅 ${nomes(b)}\n\nTe espero! Rafaela Xavier Espaço de Beleza`); }
+    if (act === 'confirmar') { await N.confirmar(b.id); oferecerWa(b.semPix ? 'Horário confirmado ✅' : 'Pagamento confirmado ✅', b, `Oi, ${nome1(b)}! ${b.semPix ? 'Seu horário está confirmado' : 'Seu pagamento está confirmado'} ✅ Está tudo certo para o dia!\n\n📅 ${quando(b)}\n💅 ${nomes(b)}\n\nTe espero! Rafaela Xavier Espaço de Beleza`); }
     if (act === 'recusar') { await N.liberar(b.id, 'recusado', motivo.slice(0, 200)); oferecerWa('Pedido recusado e horário liberado', b, `Oi, ${nome1(b)}! Sobre seu pedido para ${quando(b)}: ${motivo}. Vamos resolver por aqui?`); }
     if (act === 'cancelar') { await N.liberar(b.id, 'cancelado'); oferecerWa('Agendamento cancelado', b, `Oi, ${nome1(b)}! Precisei cancelar seu horário de ${quando(b)}. Vamos remarcar?`); }
     if (act === 'concluir') await N.concluir(b.id);

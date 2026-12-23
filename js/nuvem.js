@@ -1,7 +1,8 @@
 /* Conversa com o banco (Supabase). As regras de verdade ficam em supabase/banco.sql. */
 (function () {
+  if (window.DEMO) return; // demonstração: js/demo.js
   const S = window.SUPABASE, base = S && S.url.replace(/\/+$/, '');
-  const ler = (p) => ({ ...p, semPix: p.sem_pix, comFoto: p.com_foto, pagoEm: p.pago_em && Date.parse(p.pago_em), confirmadoEm: p.confirmado_em && Date.parse(p.confirmado_em), criado: Date.parse(p.criado) });
+  const ler = (p) => ({ ...p, semPix: p.sem_pix, comFoto: p.com_foto, pagoEm: p.pago_em && Date.parse(p.pago_em), confirmadoEm: p.confirmado_em && Date.parse(p.confirmado_em), vence: p.vence && Date.parse(p.vence), criado: Date.parse(p.criado) });
 
   /* ---------- páginas da cliente ---------- */
   window.NuvemCliente = function () {

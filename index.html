@@ -334,7 +334,7 @@
       <div><h4>Navegue</h4><ul><li><a href="#servicos">Serviços e preços</a></li><li><a href="agendar.html">Agendar horário</a></li><li><a href="#avaliacoes">Avaliações</a></li></ul></div>
       <div><h4>Contato</h4><ul><li><a id="waLink" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://instagram.com/rafa_xavier_profissional" target="_blank" rel="noopener">@rafa_xavier_profissional</a></li><li id="addr"></li></ul></div>
     </div>
-    <div class="footer-bottom"><span>© <span id="yr"></span> Rafaela Xavier · Espaço de Beleza</span><a href="https://instagram.com/rafa_xavier_profissional" target="_blank" rel="noopener">@rafa_xavier_profissional</a><a href="admin.html" id="adm" hidden>Área da profissional</a></div>
+    <div class="footer-bottom"><span>© <span id="yr"></span> Rafaela Xavier · Espaço de Beleza</span><a href="https://instagram.com/rafa_xavier_profissional" target="_blank" rel="noopener">@rafa_xavier_profissional</a><a href="admin.html" id="adm">Área da profissional</a></div>
   </div>
 </footer>
 
@@ -364,7 +364,7 @@ const DAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
 
 window.SITE_PRONTO.then(site => {
   const cfg = { ...site, services: site.services.filter(s => !s.hidden) };
-  if (window.SUPABASE) $('#adm').hidden = false;
+
   // whatsapp
   const tel = cfg.whatsapp.replace(/^55(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
   document.querySelectorAll('#waBtn, #waLink').forEach(e => { e.textContent = 'WhatsApp ' + tel; });

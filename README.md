@@ -5,8 +5,8 @@ Publicado pelo GitHub Pages, de graça e sem servidor.
 
 ## Como o agendamento funciona
 1. A cliente escolhe os serviços, o dia e o horário e preenche nome e WhatsApp.
-2. **Com chave PIX configurada:** aparece o QR Code e o copia e cola com o valor certo. Ela paga e toca em "Já paguei": o pedido abre pronto no WhatsApp da Rafaela, e a cliente anexa o comprovante.
-3. **Sem chave PIX:** o pedido vai pronto para o WhatsApp, e a Rafaela envia o PIX por lá.
+2. **Com chave PIX configurada:** aparece o QR Code e o copia e cola com o valor certo. Ela paga e toca em "Já paguei": abre o WhatsApp da Rafaela com a mensagem pedindo para confirmar o pagamento.
+3. **Sem chave PIX:** a cliente combina o pagamento pelo WhatsApp.
 4. A Rafaela confere o pagamento no banco e confirma o horário pelo WhatsApp.
 
 O site não bloqueia horários ocupados sozinho: a Rafaela confirma a disponibilidade quando recebe o pedido.
@@ -26,6 +26,10 @@ Folgas e feriados vão em `blockedDates`, por exemplo `['2026-12-25']`.
 - `css/`, `img/`: visual e fotos
 
 ## Painel da Rafaela (`admin.html`)
+Para experimentar sem banco: `admin.html?demo` e `agendar.html?demo` no mesmo navegador.
+
+Sem pagamento, o horário fica fechado por até 2 dias (ou até 3 horas antes do atendimento). Depois de 1 dia, o painel avisa a Rafaela.
+
 Mostra quem agendou em cada dia e se pagou, avisa quando alguém paga, confirma ou recusa, e bloqueia horários ocupados.
 Usa um banco gratuito no Supabase. Para ligar: **[`supabase/PASSO-A-PASSO.md`](supabase/PASSO-A-PASSO.md)**.
 
