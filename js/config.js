@@ -7,7 +7,7 @@
 window.SITE = {
 
   // WhatsApp que recebe os pedidos (55 + DDD + número, só números)
-  whatsapp: '5511951326330',
+  whatsapp: '5511946755315',
   instagram: 'rafa_xavier_profissional',
   address: '', // ex: 'Rua das Flores, 123 – Centro, São Paulo'
 
