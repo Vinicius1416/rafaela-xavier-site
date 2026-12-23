@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel · Rafaela Xavier</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2a1a14">
+<link rel="icon" href="img/logo.jpg">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body { background: #f6f0eb; }
+  /* login */
+  .login { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: radial-gradient(800px 500px at 80% 0%, var(--blush), transparent 60%), var(--ink); }
+  .login form { background: #fff; border-radius: 28px; padding: 40px; width: min(400px, 100%); text-align: center; box-shadow: 0 40px 80px -20px rgba(0, 0, 0, .5); }
+  .login img { width: 90px; height: 90px; border-radius: 50%; margin: 0 auto 16px; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--gold-2); }
+  .login h1 { font-family: var(--display); font-size: 34px; margin-bottom: 4px; }
+  .login input { width: 100%; padding: 15px 16px; border-radius: 14px; border: 1.5px solid var(--line); margin: 22px 0 12px; outline: none; }
+  .login input:focus { border-color: var(--ink); }
+
+  /* app */
+  .app { display: none; min-height: 100vh; }
+  .top { background: var(--ink); color: #fff; padding: 14px 0; position: sticky; top: 0; z-index: 40; }
+  .top .container { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+  .top .brand small { color: #bba79d; }
+  .top-actions { display: flex; gap: 10px; align-items: center; }
+  .live { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #cbb8ae; }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: #888; }
+  .live.on i { background: #3ddc84; box-shadow: 0 0 0 0 rgba(61, 220, 132, .6); animation: blink 1.8s infinite; }
+  @keyframes blink { 70% { box-shadow: 0 0 0 8px rgba(61, 220, 132, 0) } }
+  .bell { position: relative; width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, .1); font-size: 18px; }
+  .bell b { position: absolute; top: -4px; right: -4px; background: var(--bad); color: #fff; font-size: 11px; min-width: 20px; height: 20px; border-radius: 10px; display: none; place-items: center; padding: 0 5px; }
+  .bell b.show { display: grid; animation: pop .4s; }
+  @keyframes pop { from { transform: scale(0) } }
+  main { padding: 28px 0 80px; }
+  @media (max-width: 640px) {
+    .live span { display: none; }
+    .top .brand small { display: none; }
+    .kpi { padding: 16px; } .kpi b { font-size: 34px; }
+    .week-nav { flex-wrap: wrap; } .week-nav b { font-size: 22px; flex-basis: 100%; }
+    .day { min-height: 0; }
+    .hrow { grid-template-columns: 44px auto 1fr 1fr; }
+    .panel { padding: 18px; }
+  }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 26px; }
+  @media (max-width: 860px) { .kpis { grid-template-columns: 1fr 1fr; } }
+  .kpi { background: #fff; border-radius: 20px; padding: 20px 22px; border: 1px solid var(--line); }
+  .kpi small { font-weight: 700; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  .kpi b { display: block; font-family: var(--display); font-size: 42px; line-height: 1.1; }
+  .kpi.hl { background: linear-gradient(135deg, #fff4e0, #fff); border-color: #f2d9a6; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
+  .tab { padding: 11px 18px; border-radius: 999px; background: #fff; border: 1.5px solid var(--line); font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .tab .c { background: var(--bad); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 11px; margin-left: 6px; }
+  .pane { display: none; } .pane.active { display: block; animation: fadeIn .3s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px) } }
+
+  .list { display: grid; gap: 12px; }
+  .bk { background: #fff; border-radius: 20px; padding: 20px; border: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: start; }
+  .bk.new { animation: flash 2s; }
+  @keyframes flash { 0%, 40% { box-shadow: 0 0 0 4px var(--gold-2) } }
+  .bk h3 { font-size: 17px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .bk .meta { color: var(--ink-2); font-size: 14px; margin-top: 6px; display: grid; gap: 3px; }
+  .bk .money { font-family: var(--display); font-size: 32px; font-weight: 700; text-align: right; line-height: 1; }
+  .bk .btns { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; justify-content: flex-end; }
+  .pill { font-size: 11px; font-weight: 800; letter-spacing: .06em; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; }
+  .s-aguardando_pagamento { background: #eee8e4; color: #6d5a51; }
+  .s-aguardando_confirmacao { background: #fff1d6; color: #8a5a08; }
+  .s-confirmado { background: #dff3e7; color: #1f6b43; }
+  .s-recusado, .s-cancelado { background: #fde3e0; color: #9b2f25; }
+  .s-concluido { background: #e5e7fb; color: #3b3f9a; }
+  .s-expirado { background: #f1f1f1; color: #999; }
+  .btn-ok { background: var(--ok); color: #fff; } .btn-bad { background: #fff; color: var(--bad); border: 1.5px solid #f0c4bf; }
+  .thumb { width: 96px; height: 96px; border-radius: 14px; object-fit: cover; cursor: zoom-in; border: 1px solid var(--line); }
+  .empty { background: #fff; border-radius: 20px; padding: 50px 20px; text-align: center; color: var(--muted); border: 1px dashed var(--blush-2); }
+  .empty b { display: block; font-size: 40px; margin-bottom: 8px; }
+  @media (max-width: 640px) { .bk { grid-template-columns: 1fr; } .bk .money { text-align: left; } .bk .btns { justify-content: flex-start; } }
+
+  /* agenda semanal */
+  .week-nav { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .week-nav b { font-family: var(--display); font-size: 26px; flex: 1; }
+  .week { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  @media (max-width: 900px) { .week { grid-template-columns: 1fr; } }
+  .day { background: #fff; border-radius: 18px; padding: 14px; border: 1px solid var(--line); min-height: 160px; }
+  .day.today { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-2) inset; }
+  .day h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px; }
+  .day h4 span { color: var(--ink); font-size: 20px; font-family: var(--display); letter-spacing: 0; margin-left: 4px; }
+  .ev { border-radius: 12px; padding: 9px 11px; margin-bottom: 8px; font-size: 13px; background: #dff3e7; border-left: 4px solid var(--ok); }
+  .ev.p { background: #fff1d6; border-color: var(--warn); }
+  .ev b { display: block; }
+
+  /* config */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+  .panel { background: #fff; border-radius: 22px; padding: 24px; border: 1px solid var(--line); }
+  .panel h3 { font-family: var(--display); font-size: 28px; margin-bottom: 4px; }
+  .panel p.sub { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+  .f { display: grid; gap: 5px; margin-bottom: 12px; }
+  .f label { font-size: 12px; font-weight: 800; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
+  .f input, .f select, .tbl input, .tbl select { padding: 11px 13px; border-radius: 12px; border: 1.5px solid var(--line); background: #fdfaf8; outline: none; width: 100%; }
+  .f input:focus, .tbl input:focus { border-color: var(--ink); background: #fff; }
+  .hrow { display: grid; grid-template-columns: 90px auto 1fr 1fr; gap: 8px; align-items: center; margin-bottom: 8px; font-weight: 700; font-size: 14px; }
+  .hrow input[type=time] { padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--line); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .tbl th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 8px 6px; }
+  .tbl td { padding: 5px 6px; border-top: 1px solid var(--line); }
+  .tbl td.cat { font-weight: 800; color: var(--rose-deep); padding-top: 16px; border: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { background: var(--blush); padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .chip button { margin-left: 6px; font-weight: 900; }
+  .warnbox { background: #fff1d6; color: #7a4f06; border-radius: 16px; padding: 14px 18px; font-weight: 600; margin-bottom: 20px; display: none; }
+  .lightbox { position: fixed; inset: 0; background: rgba(20, 12, 9, .9); display: none; place-items: center; z-index: 300; padding: 20px; }
+  .lightbox.open { display: grid; }
+  .lightbox img, .lightbox iframe { max-width: 92vw; max-height: 90vh; border-radius: 14px; background: #fff; }
+  .lightbox iframe { width: 800px; height: 90vh; border: 0; }
+  @media (max-width: 640px) { .week-nav { flex-wrap: wrap; } .week-nav b { font-size: 22px; flex-basis: 100%; } .day { min-height: 0; } .hrow { grid-template-columns: 44px auto 1fr 1fr; } }
+  .alerta { background: #fde3e0; color: #9b2f25; font-weight: 700; padding: 8px 12px; border-radius: 10px; }
+  .dia-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; } .dia-nav > div { display: flex; gap: 8px; }
+  .dia-nav h3::first-letter { text-transform: uppercase; } .dia-nav input { padding: 8px 10px; border-radius: 12px; border: 1.5px solid var(--line); }
+  .linha { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .linha .h { font-size: 17px; flex: none; } .linha .q { flex: 1; min-width: 0; } .linha .q small { display: block; color: var(--ink-2); } .linha .pill { text-align: center; }
+  dialog { border: 0; border-radius: 24px; padding: 28px; width: min(420px, calc(100% - 32px)); margin: auto; color: var(--ink); }
+  dialog::backdrop { background: rgba(20, 12, 9, .6); }
+  dialog h3 { font-family: var(--display); font-size: 28px; line-height: 1.1; margin-bottom: 14px; }
+  dialog .btn { width: 100%; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="login">
+  <form id="loginForm">
+    <img src="img/logo.jpg" alt="">
+    <h1>Área da profissional</h1>
+    <p style="color:var(--muted)">Entre para ver pagamentos e agenda</p>
+    <input type="email" id="email" placeholder="E-mail" autocomplete="username" required style="margin-bottom:0">
+    <input type="password" id="pwd" placeholder="Senha" autocomplete="current-password" required>
+    <button class="btn btn-primary" style="width:100%">Entrar →</button>
+    <p id="loginErr" style="color:var(--bad);margin-top:10px;font-weight:600"></p>
+  </form>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <div class="top">
+    <div class="container">
+      <a href="./" class="brand" style="color:#fff" target="_blank"><img src="img/logo.jpg" alt=""><span><b>Painel</b><small>Rafaela Xavier</small></span></a>
+      <div class="top-actions">
+        <span class="live" id="live"><i></i><span>ao vivo</span></span>
+        <button class="bell" id="bell" title="Ativar notificações">🔔<b id="bellN">0</b></button>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,.1);color:#fff" id="logout">Sair</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="warnbox" id="pixWarn">⚠️ Sua chave PIX ainda não foi cadastrada — as clientes não conseguem pagar pelo site. Vá em <b>Configurações</b> e cadastre.</div>
+    <div class="kpis">
+      <div class="kpi hl"><small>Para conferir</small><b id="kPend">0</b></div>
+      <div class="kpi"><small>Hoje</small><b id="kToday">0</b></div>
+      <div class="kpi"><small>Próximos 7 dias</small><b id="kWeek">0</b></div>
+      <div class="kpi"><small>Recebido no mês</small><b id="kMonth">R$ 0</b></div>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-p="conferir">💸 Conferir pagamentos <span class="c" id="tPend" hidden>0</span></button>
+      <button class="tab" data-p="agenda">📅 Agenda do dia</button>
+      <button class="tab" data-p="todos">📋 Todos os agendamentos</button>
+      <button class="tab" data-p="config">⚙️ Configurações</button>
+    </div>
+
+    <section class="pane active" id="p-conferir"><div class="list" id="listPend"></div></section>
+
+    <section class="pane" id="p-agenda">
+      <div class="panel" style="margin-bottom:24px">
+        <div class="dia-nav"><h3 id="diaTit"></h3><div><button class="btn btn-ghost btn-sm" id="dPrev" aria-label="Dia anterior">‹</button><input type="date" id="diaSel" aria-label="Escolher dia"><button class="btn btn-ghost btn-sm" id="dNext" aria-label="Próximo dia">›</button></div></div>
+        <p class="sub" id="diaSoma"></p><div id="diaLista"></div>
+        <button class="btn btn-gold btn-sm" id="mAbrir" style="margin-top:16px">+ Marcar horário</button>
+      </div>
+      <div class="week-nav"><b id="weekTitle"></b><button class="btn btn-ghost btn-sm" id="wPrev">‹</button><button class="btn btn-ghost btn-sm" id="wToday">Hoje</button><button class="btn btn-ghost btn-sm" id="wNext">›</button></div>
+      <div class="week" id="week"></div>
+      <h3 style="font-family:var(--display);font-size:28px;margin:30px 0 12px">Próximos confirmados</h3>
+      <div class="list" id="listNext"></div>
+    </section>
+
+    <section class="pane" id="p-todos">
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+        <input id="q" placeholder="Buscar por nome, telefone ou código…" style="flex:1;min-width:200px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line)">
+        <select id="fStatus" style="padding:12px 14px;border-radius:12px;border:1.5px solid var(--line)">
+          <option value="">Todos os status</option><option value="aguardando_pagamento">Aguardando pagamento</option><option value="aguardando_confirmacao">Para conferir</option>
+          <option value="confirmado">Confirmado</option><option value="concluido">Concluído</option><option value="recusado">Recusado</option><option value="cancelado">Cancelado</option>
+        </select>
+      </div>
+      <div class="list" id="listAll"></div>
+    </section>
+
+    <section class="pane" id="p-config">
+      <div class="grid2">
+        <div class="panel">
+          <h3>PIX ⚡</h3><p class="sub">O dinheiro cai direto na sua conta. O QR Code já vai com o valor certinho.</p>
+          <div class="f"><label>Chave PIX</label><input id="cPixKey" placeholder="CPF, CNPJ, e-mail, +5511... ou chave aleatória"></div>
+          <div class="f"><label>Nome do recebedor (como no banco)</label><input id="cPixName" maxlength="25"></div>
+          <div class="f"><label>Cidade</label><input id="cPixCity" maxlength="15"></div>
+          <div class="f"><label>Cobrar na hora do agendamento</label>
+            <select id="cDeposit"><option value="100">100% — valor total</option><option value="50">50% — sinal</option><option value="30">30% — sinal</option></select></div>
+          <h3 style="margin-top:20px">Contato</h3>
+          <div class="f"><label>WhatsApp (com 55 e DDD)</label><input id="cWa"></div>
+          <div class="f"><label>Endereço</label><input id="cAddr" placeholder="Rua, número – bairro, cidade"></div>
+        </div>
+        <div class="panel">
+          <h3>Horários</h3><p class="sub">Dias e horários em que você atende.</p>
+          <div id="hoursEd"></div>
+          <div class="f" style="margin-top:12px"><label>Intervalo entre horários</label>
+            <select id="cSlot"><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hora</option></select></div>
+          <h3 style="margin-top:20px">Folgas / feriados</h3><p class="sub">Bloqueie dias específicos.</p>
+          <div style="display:flex;gap:8px"><input type="date" id="blkDate" style="flex:1;padding:10px;border-radius:12px;border:1.5px solid var(--line)"><button class="btn btn-ghost btn-sm" id="blkAdd">Bloquear</button></div>
+          <div class="chips" id="blkList"></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:20px">
+        <h3>Serviços e preços</h3><p class="sub">Altere valores e duração. Desmarque para esconder do site.</p>
+        <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Ativo</th><th>Serviço</th><th style="width:120px">Preço (R$)</th><th style="width:120px">Duração (min)</th></tr></thead><tbody id="svcEd"></tbody></table></div>
+      </div>
+      <div style="position:sticky;bottom:16px;margin-top:20px;display:flex;justify-content:flex-end"><button class="btn btn-gold" id="saveCfg">Salvar configurações ✓</button></div>
+    </section>
+  </main>
+</div>
+
+<div class="lightbox" id="lb"></div>
+<div class="toast" id="toast"></div>
+<dialog id="dlg"><h3 id="dTit"></h3><p>Quer avisar a cliente pelo WhatsApp?</p><a class="btn btn-ok" id="dWa" target="_blank" rel="noopener">Avisar no WhatsApp</a><button class="btn btn-ghost" id="dNao">Agora não</button></dialog>
+<dialog id="mDlg"><form id="mForm"><h3>Marcar horário</h3><p class="sub" style="color:var(--muted);font-size:14px;margin-bottom:12px">Para quem chamou por fora do site. O horário fica bloqueado na hora.</p>
+  <div class="f"><label for="mNome">Nome</label><input id="mNome" required maxlength="80"></div>
+  <div class="f"><label for="mFone">WhatsApp com DDD</label><input id="mFone" inputmode="tel" required pattern="[^0-9]*([0-9][^0-9]*){10,11}"></div>
+  <div class="f"><label for="mServ">Serviço</label><select id="mServ"></select></div>
+  <div class="f"><label for="mDia">Dia</label><input type="date" id="mDia" required></div>
+  <div class="f"><label for="mHora">Horário</label><input type="time" id="mHora" required></div>
+  <p id="mErr" style="color:var(--bad);font-weight:700"></p>
+  <button class="btn btn-primary" id="mOk">Marcar</button><button type="button" class="btn btn-ghost" id="mFechar">Voltar</button></form></dialog>
+
+<script src="js/config.js"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/carregar.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/nuvem.js"></script>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const brl = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 4500); };
+const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const fmtD = (s) => new Date(s + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
+const hhmm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const ago = (ms) => { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? 'agora' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)}h` : `há ${Math.round(m / 1440)} dias`; };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LABEL = { aguardando_pagamento: 'Aguardando pagamento', aguardando_confirmacao: 'Para conferir', confirmado: 'Confirmado', recusado: 'Recusado', cancelado: 'Cancelado', concluido: 'Concluído', expirado: 'Expirado' };
+const codigo = (b) => 'RX' + b.id.slice(0, 6).toUpperCase();
+const nomes = (b) => (b.servicos || []).map(s => String(s?.nome ?? '')).join(', ');
+const nome1 = (b) => b.nome.split(' ')[0];
+const quando = (b) => `${fmtD(b.dia)} às ${hhmm(b.ini)}`;
+const wa = (b, msg) => `https://wa.me/55${b.fone.replace(/^55(?=\d{10,11}$)/, '')}?text=${encodeURIComponent(msg)}`;
+
+let N, C, pedidos = [], unseen = 0, vistos = null, vivo, dia;
+
+/* ---------------- entrada ---------------- */
+(async () => {
+  C = await window.SITE_PRONTO;
+  if (!window.SUPABASE) { $('#loginForm').innerHTML = '<img src="img/logo.jpg" alt=""><h1>Painel</h1><p style="color:var(--muted)">O painel ainda não foi ligado ao banco de dados. Siga o arquivo supabase/PASSO-A-PASSO.md.</p>'; return; }
+  N = NuvemAdmin();
+  N.aoEntrar(async (u) => {
+    vivo && vivo.parar(); vivo = null; vistos = null;
+    if (u) {
+      let sou; try { sou = await N.souAdmin(); } catch { toast('Sem conexão com o banco. Recarregue a página.'); }
+      if (sou === false) { $('#loginErr').textContent = 'Este e-mail não tem acesso ao painel. Confira o e-mail cadastrado no banco.'; N.sair(); }
+      if (!sou) u = null;
+    }
+    $('#login').style.display = u ? 'none' : 'grid'; $('#app').style.display = u ? 'block' : 'none';
+    if (!u) return;
+    renderCfg();
+    vivo = N.ouvirPedidos(chegou, () => $('#live').classList.remove('on'));
+  });
+})();
+$('#loginForm').onsubmit = async (e) => {
+  e.preventDefault(); $('#loginErr').textContent = '';
+  try { await N.login($('#email').value.trim(), $('#pwd').value); }
+  catch (x) { $('#loginErr').textContent = /invalid|credentials/i.test(x.message) ? 'E-mail ou senha incorretos.' : 'Não consegui entrar. Confira a internet e tente de novo.'; }
+};
+$('#logout').onclick = () => N.sair();
+
+/* ---------------- pedidos ao vivo ---------------- */
+function chegou(lista) {
+  $('#live').classList.add('on');
+  pedidos = lista;
+  const pend = lista.filter(b => b.status === 'aguardando_confirmacao');
+  const novos = vistos ? pend.filter(b => !vistos.has(b.id)) : [];
+  vistos = vistos || new Set(); pend.forEach(b => vistos.add(b.id));
+  render(new Set(novos.map(b => b.id)));
+  novos.forEach(avisar);
+}
+async function avisar(b) {
+  unseen++; $('#bellN').textContent = unseen; $('#bellN').classList.add('show');
+  chime(); if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  const t = b.semPix ? `📅 ${b.nome} pediu um horário` : `💸 ${b.nome} avisou que pagou ${brl(b.valor)}`;
+  toast(t);
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const o = { body: `${nomes(b)} · ${quando(b)}`, icon: 'img/logo.jpg', tag: b.id, requireInteraction: true };
+  try { const r = await navigator.serviceWorker.ready; await r.showNotification(t, o); } catch { try { new Notification(t, o); } catch {} }
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+$('#bell').onclick = async () => {
+  unseen = 0; $('#bellN').classList.remove('show'); chime();
+  if (!('Notification' in window)) return toast('Este navegador não mostra notificações, mas o som toca com o painel aberto.');
+  const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+  toast(p === 'granted' ? '🔔 Notificações ligadas. Deixe o painel aberto para receber.' : 'As notificações estão bloqueadas no navegador.');
+};
+let actx;
+function chime() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    [[880, 0], [1320, .14], [1760, .28]].forEach(([f, t]) => {
+      const o = actx.createOscillator(), g = actx.createGain(), n = actx.currentTime + t;
+      o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(.25, n + .02); g.gain.exponentialRampToValueAtTime(.001, n + .5);
+      o.start(n); o.stop(n + .55);
+    });
+  } catch {}
+}
+
+/* ---------------- telas ---------------- */
+const total$ = (b) => Number(b.total), pago$ = (b) => Number(b.valor_pago);
+function pagto(b) { // [cor, texto]
+  if (b.status === 'aguardando_confirmacao' && !b.semPix) return ['aguardando_confirmacao', 'Conferir PIX'];
+  if (pago$(b) >= total$(b)) return ['confirmado', 'Pago'];
+  return pago$(b) > 0 ? ['aguardando_confirmacao', `Sinal pago · falta ${brl(total$(b) - pago$(b))}`] : ['recusado', 'Não pago'];
+}
+function card(b, novo) {
+  const st = b.status === 'aguardando_pagamento' && Date.now() - b.criado > 30 * 60000 ? 'expirado' : b.status;
+  const id = esc(b.id), pend = b.status === 'aguardando_confirmacao';
+  let btns = '';
+  if (pend || b.status === 'aguardando_pagamento') btns = `<button class="btn btn-ok btn-sm" data-a="confirmar" data-id="${id}">✓ ${b.semPix ? 'Confirmar horário' : 'Pagamento recebido — confirmar'}</button><button class="btn btn-bad btn-sm" data-a="recusar" data-id="${id}">✕ ${b.semPix ? 'Recusar' : 'Não recebi'}</button>`;
+  if (b.status === 'confirmado') btns = `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${esc(wa(b, `Oi, ${nome1(b)}! Passando para lembrar do seu horário: ${quando(b)}, no Rafaela Xavier Espaço de Beleza 💖`))}">Lembrar no WhatsApp</a><button class="btn btn-ghost btn-sm" data-a="concluir" data-id="${id}">Concluído</button><button class="btn btn-bad btn-sm" data-a="cancelar" data-id="${id}">Cancelar</button>`;
+  const atendido = ['confirmado', 'concluido'].includes(b.status), [cor, txt] = pagto(b);
+  if (atendido) btns = (pago$(b) < total$(b) ? `<button class="btn btn-ok btn-sm" data-a="pago" data-id="${id}">💰 Recebi ${brl(total$(b) - pago$(b))}</button>` : (b.semPix || Number(b.valor) < total$(b)) ? `<button class="btn btn-ghost btn-sm" data-a="naopago" data-id="${id}">Desfazer pagamento</button>` : '') + btns;
+  return `<article class="bk ${novo ? 'new' : ''}">
+    <div><h3>${esc(b.nome)} <span class="pill s-${esc(st)}">${esc(LABEL[st] || st)}</span>${atendido ? ` <span class="pill s-${cor}">${txt}</span>` : ''}</h3>
+      <div class="meta">
+        <span>📅 <b>${esc(quando(b))}</b> até ${hhmm(b.fim)}</span>
+        <span>💅 ${esc(nomes(b))}</span>
+        <span>📱 <a href="${esc(wa(b, `Olá, ${nome1(b)}!`))}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(b.fone)}</a> · código <b>${esc(codigo(b))}</b></span>
+        ${b.obs ? `<span>📝 ${esc(b.obs)}</span>` : ''}
+        ${b.motivo ? `<span>Motivo: ${esc(b.motivo)}</span>` : ''}
+        ${pend && b.conflito ? '<span class="alerta">⚠️ Este horário já está com outra cliente. Combine outro horário com ela pelo WhatsApp.</span>' : ''}
+        <small style="color:var(--muted)">${b.manual ? 'Marcado por você ' + ago(b.criado) : b.pagoEm ? 'Avisou o pagamento ' + ago(b.pagoEm) : 'Criado ' + ago(b.criado)}${pend ? (b.semPix ? ' · sem PIX no site: combine o pagamento' : b.comFoto ? '' : ' · sem comprovante: confira no extrato') : ''}</small>
+        ${b.comFoto ? `<button class="btn btn-ghost btn-sm" style="justify-self:start;margin-top:6px" data-a="foto" data-id="${id}">📎 Ver comprovante</button>` : ''}
+      </div></div>
+    <div><div class="money">${brl(b.semPix ? b.total : b.valor)}</div>
+      ${!b.semPix && Number(b.valor) < total$(b) ? `<small style="color:var(--muted);display:block;text-align:right">sinal de ${brl(b.total)}</small>` : ''}
+      <div class="btns">${btns}</div></div>
+  </article>`;
+}
+function render(novos = new Set()) {
+  const hoje = ymd(new Date()), em7 = ymd(new Date(Date.now() + 7 * 864e5)), mes = hoje.slice(0, 7);
+  const pend = pedidos.filter(b => b.status === 'aguardando_confirmacao'), conf = pedidos.filter(b => b.status === 'confirmado');
+  $('#kPend').textContent = pend.length;
+  $('#kToday').textContent = conf.filter(b => b.dia === hoje).length;
+  $('#kWeek').textContent = conf.filter(b => b.dia >= hoje && b.dia <= em7).length;
+  $('#kMonth').textContent = brl(pedidos.filter(b => ['confirmado', 'concluido'].includes(b.status) && b.dia.startsWith(mes)).reduce((a, b) => a + pago$(b), 0)).replace(',00', '');
+  $('#tPend').hidden = !pend.length; $('#tPend').textContent = pend.length;
+  document.title = (pend.length ? `(${pend.length}) ` : '') + 'Painel · Rafaela Xavier';
+  $('#listPend').innerHTML = pend.map(b => card(b, novos.has(b.id))).join('') || '<div class="empty"><b>🎉</b>Nada para conferir agora.<br>Quando alguém pagar, o aviso aparece aqui.</div>';
+  $('#listNext').innerHTML = conf.filter(b => b.dia >= hoje).sort((a, b) => a.dia.localeCompare(b.dia) || a.ini - b.ini).map(b => card(b)).join('') || '<div class="empty">Nenhum horário confirmado ainda.</div>';
+  renderAll(); renderWeek(); renderDia();
+}
+function renderAll() {
+  const q = $('#q').value.toLowerCase(), f = $('#fStatus').value;
+  $('#listAll').innerHTML = pedidos.filter(b => (!f || b.status === f) && (!q || (b.nome + ' ' + b.fone + ' ' + codigo(b)).toLowerCase().includes(q))).map(b => card(b)).join('') || '<div class="empty">Nada encontrado.</div>';
+}
+$('#q').oninput = renderAll; $('#fStatus').onchange = renderAll;
+
+function renderDia() {
+  dia = dia || ymd(new Date());
+  const l = pedidos.filter(b => b.dia === dia && ['confirmado', 'concluido', 'aguardando_confirmacao'].includes(b.status)).sort((a, b) => a.ini - b.ini);
+  const pago = l.reduce((a, b) => a + pago$(b), 0), tot = l.reduce((a, b) => a + total$(b), 0);
+  $('#diaTit').textContent = (dia === ymd(new Date()) ? 'Hoje, ' : '') + new Date(dia + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
+  $('#diaSel').value = dia;
+  $('#diaSoma').innerHTML = l.length ? `<b>${l.length}</b> ${l.length === 1 ? 'cliente' : 'clientes'} · recebido <b>${brl(pago)}</b> · falta receber <b>${brl(tot - pago)}</b>` : '';
+  $('#diaLista').innerHTML = l.map(b => { const [cor, txt] = pagto(b); return `<div class="linha"><b class="h">${hhmm(b.ini)}</b><div class="q"><b>${esc(b.nome)}</b><small>${esc(nomes(b))} · ${brl(b.total)}${b.status === 'aguardando_confirmacao' ? ' · a confirmar' : ''}</small></div><span class="pill s-${cor}">${txt}</span></div>`; }).join('') || '<div class="empty">Ninguém marcado neste dia.</div>';
+}
+const andar = (n) => { const d = new Date(dia + 'T12:00:00'); d.setDate(d.getDate() + n); dia = ymd(d); renderDia(); };
+$('#dPrev').onclick = () => andar(-1); $('#dNext').onclick = () => andar(1);
+$('#diaSel').onchange = (e) => { if (e.target.value) { dia = e.target.value; renderDia(); } };
+$('#week').onclick = (e) => { const d = e.target.closest('[data-dia]'); if (d) { dia = d.dataset.dia; renderDia(); $('#diaTit').scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
+
+const segunda = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
+let wStart = segunda();
+function renderWeek() {
+  const n = C.hours[0] ? 7 : 6, hoje = ymd(new Date());
+  const days = [...Array(n)].map((_, i) => { const d = new Date(wStart); d.setDate(d.getDate() + i); return d; });
+  $('#weekTitle').textContent = `${days[0].toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })} – ${days[n - 1].toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })}`;
+  $('#week').innerHTML = days.map(d => {
+    const k = ymd(d), ev = pedidos.filter(b => b.dia === k && ['confirmado', 'aguardando_confirmacao', 'concluido'].includes(b.status)).sort((a, b) => a.ini - b.ini);
+    return `<div class="day ${k === hoje ? 'today' : ''}" data-dia="${k}" style="cursor:pointer"><h4>${d.toLocaleDateString('pt-BR', { weekday: 'short' })}<span>${d.getDate()}</span></h4>${ev.map(b => `<div class="ev ${b.status === 'aguardando_confirmacao' ? 'p' : ''}"><b>${hhmm(b.ini)}–${hhmm(b.fim)} · ${esc(nome1(b))}</b>${esc(nomes(b))}</div>`).join('') || '<small style="color:#a08f86">Livre</small>'}</div>`;
+  }).join('');
+}
+const semana = (n) => { wStart.setDate(wStart.getDate() + n); renderWeek(); };
+$('#wPrev').onclick = () => semana(-7); $('#wNext').onclick = () => semana(7); $('#wToday').onclick = () => { wStart = segunda(); renderWeek(); };
+$('#tabs').onclick = (e) => { const t = e.target.closest('.tab'); if (!t) return; document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('active', x === t)); document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === 'p-' + t.dataset.p)); };
+
+/* ---------------- ações ---------------- */
+function oferecerWa(titulo, b, msg) { $('#dTit').textContent = titulo; $('#dWa').href = wa(b, msg); $('#dlg').showModal(); }
+$('#dWa').onclick = $('#dNao').onclick = () => $('#dlg').close();
+document.addEventListener('click', async (e) => {
+  const a = e.target.closest('[data-a]'); if (!a) return;
+  const b = pedidos.find(x => x.id === a.dataset.id), act = a.dataset.a; if (!b) return;
+  let motivo = '';
+  if (act === 'recusar') { motivo = prompt('Motivo (a cliente vai ver):', b.semPix ? 'Horário indisponível' : 'Pagamento não identificado'); if (motivo === null) return; }
+  if (act === 'cancelar' && !confirm('Cancelar este agendamento e liberar o horário?')) return;
+  a.disabled = true;
+  try {
+    if (act === 'foto') {
+      const f = await N.comprovante(b.id);
+      if (!/^data:image\/(jpeg|png|webp);base64,/.test(f || '')) return toast('Não foi possível abrir o comprovante.');
+      const i = new Image(); i.src = f; $('#lb').replaceChildren(i); $('#lb').classList.add('open');
+    }
+    if (act === 'confirmar') { await N.confirmar(b.id); oferecerWa('Horário confirmado ✅', b, `Oi, ${nome1(b)}! Seu horário está confirmado ✅\n\n📅 ${quando(b)}\n💅 ${nomes(b)}\n\nTe espero! Rafaela Xavier Espaço de Beleza`); }
+    if (act === 'recusar') { await N.liberar(b.id, 'recusado', motivo.slice(0, 200)); oferecerWa('Pedido recusado e horário liberado', b, `Oi, ${nome1(b)}! Sobre seu pedido para ${quando(b)}: ${motivo}. Vamos resolver por aqui?`); }
+    if (act === 'cancelar') { await N.liberar(b.id, 'cancelado'); oferecerWa('Agendamento cancelado', b, `Oi, ${nome1(b)}! Precisei cancelar seu horário de ${quando(b)}. Vamos remarcar?`); }
+    if (act === 'concluir') await N.concluir(b.id);
+    if (act === 'pago') await N.pagamento(b.id, true);
+    if (act === 'naopago') await N.pagamento(b.id, false);
+    if (act !== 'foto') vivo.agora();
+  } catch (x) { toast(x.code === 'ocupado' ? '⚠️ Esse horário já está com outra cliente. Combine outro horário e recuse este pedido.' : 'Não deu certo. Confira a internet e tente de novo.'); }
+  finally { a.disabled = false; }
+});
+$('#lb').onclick = () => $('#lb').classList.remove('open');
+
+/* marcar cliente que chamou por fora do site */
+$('#mAbrir').onclick = () => { $('#mServ').innerHTML = C.services.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${s.duration} min)</option>`).join(''); $('#mDia').value = ymd(new Date()); $('#mDlg').showModal(); };
+$('#mFechar').onclick = () => $('#mDlg').close();
+$('#mForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const s = C.services.find(x => x.id === $('#mServ').value), ini = toMin($('#mHora').value), fone = $('#mFone').value.replace(/\D/g, '');
+  if (ini + s.duration > 1440) return toast('Esse horário passa da meia-noite.');
+  $('#mOk').disabled = true;
+  try {
+    await N.manual({ nome: $('#mNome').value.trim(), fone, servico: s.id, dia: $('#mDia').value, ini });
+    vivo.agora();    $('#mDlg').close(); e.target.reset(); toast('Horário marcado ✓');
+  } catch (x) { $('#mErr').textContent = x.code === 'ocupado' ? 'Já tem cliente nesse horário.' : 'Não deu certo. Confira a internet e tente de novo.'; }
+  $('#mOk').disabled = false;
+};
+
+/* ---------------- configurações ---------------- */
+const DN = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+let folgas = [];
+const escolher = (sel, v) => { const s = $(sel); if (![...s.options].some(o => o.value === String(v))) s.add(new Option(v, v)); s.value = String(v); };
+function renderCfg() {
+  $('#pixWarn').style.display = C.pixKey ? 'none' : 'block';
+  $('#cPixKey').value = C.pixKey; $('#cPixName').value = C.pixName; $('#cPixCity').value = C.pixCity; $('#cWa').value = C.whatsapp; $('#cAddr').value = C.address || '';
+  escolher('#cDeposit', C.depositPercent); escolher('#cSlot', C.slotMinutes);
+  $('#hoursEd').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => { const h = C.hours[d]; return `<div class="hrow"><span>${DN[d]}</span><input type="checkbox" data-d="${d}" ${h ? 'checked' : ''}><input type="time" data-o="${d}" value="${h ? h.open : '09:00'}"><input type="time" data-f="${d}" value="${h ? h.close : '18:00'}"></div>`; }).join('');
+  folgas = [...C.blockedDates]; renderBlk();
+  $('#svcEd').innerHTML = C.categories.map(c => `<tr><td class="cat" colspan="4">${esc(c.icon)} ${esc(c.name)}</td></tr>` + C.services.filter(x => x.cat === c.id).map(x => `<tr data-id="${esc(x.id)}"><td><input type="checkbox" class="sOn" ${x.hidden ? '' : 'checked'} style="width:auto"></td><td><input class="sName" value="${esc(x.name)}"></td><td><input class="sPrice" type="number" min="1" value="${x.price}"></td><td><input class="sDur" type="number" min="15" step="15" value="${x.duration}"></td></tr>`).join('')).join('');
+}
+function renderBlk() { $('#blkList').innerHTML = folgas.sort().map(d => `<span class="chip">${fmtD(d)}<button data-rm="${d}">×</button></span>`).join('') || '<small style="color:var(--muted)">Nenhum dia bloqueado.</small>'; }
+$('#blkAdd').onclick = () => { const v = $('#blkDate').value; if (v && !folgas.includes(v)) { folgas.push(v); renderBlk(); } };
+$('#blkList').onclick = (e) => { const d = e.target.dataset.rm; if (d) { folgas = folgas.filter(x => x !== d); renderBlk(); } };
+$('#saveCfg').onclick = async () => {
+  const hours = {};
+  for (const d of [0, 1, 2, 3, 4, 5, 6]) {
+    const open = $(`[data-o="${d}"]`).value, close = $(`[data-f="${d}"]`).value;
+    if ($(`[data-d="${d}"]`).checked && !(open && close && open < close)) return toast(`Confira o horário de ${DN[d]}.`);
+    hours[d] = $(`[data-d="${d}"]`).checked ? { open, close } : null;
+  }
+  const services = C.services.map(x => { const t = $(`#svcEd tr[data-id="${x.id}"]`); return { ...x, name: t.querySelector('.sName').value.trim() || x.name, price: +t.querySelector('.sPrice').value, duration: +t.querySelector('.sDur').value, hidden: !t.querySelector('.sOn').checked }; });
+  if (services.some(s => !(s.price > 0) || !(s.duration >= 15))) return toast('Confira os preços e as durações (mínimo de 15 min).');
+  const novo = { pixKey: $('#cPixKey').value.trim(), pixName: $('#cPixName').value.trim(), pixCity: $('#cPixCity').value.trim(), whatsapp: $('#cWa').value.replace(/\D/g, ''), address: $('#cAddr').value.trim(), depositPercent: +$('#cDeposit').value, slotMinutes: +$('#cSlot').value, hours, blockedDates: folgas, services };
+  $('#saveCfg').disabled = true;
+  try { const { reviews, instagram, ...resto } = C; await N.salvarConfig({ ...resto, ...novo }); Object.assign(C, novo); renderCfg(); render(); toast('Configurações salvas. O site já está atualizado ✓'); }
+  catch { toast('Não consegui salvar. Confira a internet e tente de novo.'); }
+  $('#saveCfg').disabled = false;
+};
+</script>
+</body>
+</html>

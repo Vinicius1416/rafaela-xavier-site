@@ -180,6 +180,7 @@
         <p class="sub">Escolha uma categoria e marque um ou mais serviços.</p>
         <div class="cats" id="cats"></div>
         <div class="opts" id="opts"></div>
+        <p id="meuPedido" style="margin-top:16px;font-weight:700" hidden><a style="text-decoration:underline">Ver meu último agendamento</a></p>
         <p id="hairNote" class="sub" style="margin:14px 0 0;font-size:13px" hidden>⚠️ Cabelo com mega, comprido ou volumoso pode ter alteração nos valores.</p>
       </section>
 
@@ -205,14 +206,19 @@
       <!-- 4. PAGAMENTO (com chave PIX) -->
       <section class="step" data-step="4" id="payPix">
         <h2>Pague no PIX ⚡</h2>
-        <p class="sub">Pague com o QR Code ou o copia e cola e depois mande o comprovante no WhatsApp da Rafaela.</p>
+        <p class="sub" id="paySub">Pague com o QR Code ou o copia e cola e depois mande o comprovante no WhatsApp da Rafaela.</p>
         <div class="pay">
-          <div><div class="qr"><img id="qrImg" alt="QR Code PIX"></div></div>
+          <div><div class="qr"><img id="qrImg" alt="QR Code PIX"></div><p class="timer" id="timer" style="margin-top:10px" hidden></p></div>
           <div>
             <small style="color:var(--muted);font-weight:700" id="payLabel">VALOR A PAGAR</small>
             <div class="amount" id="payAmount"></div>
             <div class="copy"><input id="pixCode" readonly><button class="btn btn-primary btn-sm" id="copyBtn">Copiar</button></div>
-            <ol class="howto"><li>Abra o app do seu banco e escolha <b>PIX</b>.</li><li>Escaneie o QR Code ou use o <b>copia e cola</b>.</li><li>Confira o valor e o nome do recebedor e pague.</li><li>Toque no botão verde e <b>anexe o print do comprovante</b> na conversa.</li></ol>
+            <ol class="howto"><li>Abra o app do seu banco e escolha <b>PIX</b>.</li><li>Escaneie o QR Code ou use o <b>copia e cola</b>.</li><li>Confira o valor e o nome do recebedor e pague.</li><li id="passo4">Toque no botão verde e <b>anexe o print do comprovante</b> na conversa.</li></ol>
+            <div id="payNuvem" hidden>
+              <label class="upload" id="uploadBox"><input type="file" id="receipt" accept="image/*"><span class="ic">📎</span><span><b id="upTitle">Anexar comprovante</b><br><small style="color:var(--muted)">Print do PIX (ajuda a confirmar mais rápido)</small></span></label>
+              <button class="btn btn-gold" id="paidBtn" style="width:100%">Já paguei ✓</button>
+              <button id="trocar" style="display:block;margin:14px auto 0;text-decoration:underline;font-size:14px;color:var(--muted)">Ainda não paguei, quero trocar o horário</button>
+            </div>
             <a class="btn wa-btn" id="waPaid" target="_blank" rel="noopener" style="margin-top:16px"><svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zM20.5 3.5C18.2 1.2 15.2 0 12 0 5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4z"/></svg> Já paguei — enviar comprovante</a>
           </div>
         </div>
@@ -254,6 +260,8 @@
 <div class="toast" id="toast"></div>
 
 <script src="js/config.js"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/carregar.js"></script>
 <script src="js/pix.js"></script>
 <script src="js/qr.js"></script>
 <script>
@@ -268,7 +276,7 @@ const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + 
 const toHHMM = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const CAT_IMG = { unhas: 'img/unha-nude-rosa.jpg', cabelo: 'img/cabelo-liso-2.jpg', cronograma: 'img/cabelo-brilho.jpg', sobrancelhas: 'img/sobrancelha-1.jpg' };
 
-const cfg = { ...window.SITE, services: window.SITE.services.filter((s) => !s.hidden) };
+let cfg, N; // N = ligação com o painel (null quando o site funciona só pelo WhatsApp)
 const state = { step: 1, cat: null, sel: new Set(), date: null, time: null, order: null };
 const params = new URLSearchParams(location.search);
 
@@ -376,10 +384,19 @@ function slotsFor(date) {
 $('#prevM').onclick = () => { view.setMonth(view.getMonth() - 1); renderCal(); };
 $('#nextM').onclick = () => { view.setMonth(view.getMonth() + 1); renderCal(); };
 $('#cal').onclick = (e) => { const b = e.target.closest('[data-d]'); if (!b) return; state.date = b.dataset.d; state.time = null; renderCal(); renderSlots(); renderSummary(); validate(); };
-function renderSlots() {
+async function renderSlots() {
   $('#slotsWrap').hidden = false;
   $('#slotsTitle').textContent = 'Horários para ' + fmtDate(state.date);
-  const sl = slotsFor(state.date);
+  let sl = slotsFor(state.date);
+  if (N) {
+    const dia = state.date, need = Math.max(15, totals().duration);
+    $('#slots').innerHTML = '<div class="empty" style="grid-column:1/-1">Vendo os horários livres…</div>';
+    try {
+      const oc = await N.ocupados(dia);
+      if (dia !== state.date) return; // já escolheu outro dia
+      sl = sl.filter(t => !oc.some(([a, b]) => toMin(t) < b && toMin(t) + need > a));
+    } catch { $('#slots').innerHTML = '<div class="empty" style="grid-column:1/-1">Não consegui ver os horários. Confira a internet e toque no dia de novo.</div>'; return; }
+  }
   $('#slots').innerHTML = sl.length ? sl.map(t => `<button class="slot ${state.time === t ? 'sel' : ''}" data-t="${t}">${t}</button>`).join('')
     : '<div class="empty" style="grid-column:1/-1">Sem horários nesse dia para esses serviços 😕 Tente outro dia.</div>';
 }
@@ -404,6 +421,7 @@ function orderText(paid) {
   return lines.join('\n');
 }
 async function prepareOrder() {
+  if (N) return reservar();
   state.order = {
     id: 'RX' + Math.random().toString(36).slice(2, 6).toUpperCase(),
     name: $('#fName').value.trim(), phone: $('#fPhone').value, notes: $('#fNotes').value.trim()
@@ -459,12 +477,120 @@ function confetti() {
   let f = 0; (function loop() { x.clearRect(0, 0, c.width, c.height); P.forEach(p => { p.y += p.vy; p.x += p.vx; p.a += .1; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * .6); x.restore(); }); if (++f < 240) requestAnimationFrame(loop); else x.clearRect(0, 0, c.width, c.height); })();
 }
 
+/* ---------------- com painel: reserva, pagamento e acompanhamento ao vivo ---------------- */
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let pararOuvir, relogio, foto = null, atual = null;
+async function reservar() {
+  const ini = toMin(state.time);
+  $('#nextBtn').disabled = true; $('#nextBtn').textContent = 'Reservando…';
+  try {
+    const id = await N.criar({
+      nome: $('#fName').value.trim().slice(0, 80), fone: $('#fPhone').value.replace(/\D/g, ''), obs: $('#fNotes').value.trim().slice(0, 400),
+      servicos: selected().map(s => s.id), dia: state.date, ini
+    });
+    abrirPedido(id);
+  } catch (e) {
+    console.warn(e);
+    if (['ocupado', 'fora_do_horario'].includes(e.code)) {
+      toast(e.code === 'ocupado' ? 'Esse horário acabou de ser reservado. Escolha outro.' : 'Esse horário não está mais disponível. Escolha outro.');
+      state.time = null; go(2); renderSlots(); renderSummary();
+    } else { toast(e.code === 'muitos_pedidos' ? 'Muitos pedidos seguidos. Chame a Rafaela no WhatsApp.' : 'Não consegui reservar. Confira a internet e tente de novo.'); validate(); }
+  }
+}
+async function abrirPedido(id) {
+  localStorage.setItem('rx_pedido', id);
+  history.replaceState(null, '', 'agendar.html?pedido=' + id);
+  pararOuvir && pararOuvir();
+  const falhou = () => { localStorage.removeItem('rx_pedido'); history.replaceState(null, '', 'agendar.html'); toast('Não encontrei esse agendamento neste aparelho.'); go(1); };
+  try { pararOuvir = await N.ouvir(id, mostrarPedido, falhou); } catch { falhou(); }
+}
+async function mostrarPedido(p) {
+  const antes = atual && atual.id === p.id ? atual.status : null;
+  atual = p; if (antes === p.status) return;
+  clearInterval(relogio);
+  const cod = 'RX' + p.id.slice(0, 6).toUpperCase(), hora = toHHMM(p.ini), nomes = p.servicos.map(s => s.nome).join(', ');
+  const msg = (fim) => waLink(`Olá, Rafaela! Agendei pelo site 💖\n\n*Pedido ${cod}*\n👤 ${p.nome}\n📅 ${fmtShort(p.dia)} às ${hora}\n💅 ${nomes}\n\n${fim}`);
+  if (p.status === 'aguardando_pagamento') {
+    if (!cfg.pixKey) return toast('O PIX do salão está sendo atualizado. Chame a Rafaela no WhatsApp.');
+    const code = pixPayload({ key: cfg.pixKey, name: cfg.pixName, city: cfg.pixCity, amount: p.valor, txid: cod });
+    $('#pixCode').value = code; $('#payAmount').textContent = brl(p.valor);
+    $('#payLabel').textContent = p.valor < p.total ? `SINAL A PAGAR (total ${brl(p.total)})` : 'VALOR A PAGAR';
+    $('#paySub').textContent = `Seu horário: ${fmtDate(p.dia)} às ${hora}. Ele fica reservado enquanto você paga.`;
+    $('#passo4').innerHTML = 'Volte aqui e toque em <b>Já paguei</b>.';
+    $('#payNuvem').hidden = false; $('#waPaid').style.display = 'none'; $('#summary').style.visibility = 'hidden';
+    const tick = () => { const s = Math.floor((p.venceEm - Date.now()) / 1000), v = s <= 0; $('#timer').hidden = false; $('#timer').textContent = v ? '⚠️ A reserva venceu. Se ainda não pagou, escolha o horário de novo.' : `⏳ Reservado por ${toHHMM(s)}`; };
+    tick(); relogio = setInterval(tick, 1000);
+    $('#qrImg').src = await QRCodeLib.toDataURL(code, { margin: 1, width: 360, color: { dark: '#2b1a14', light: '#ffffff' } });
+    return go(4);
+  }
+  const V = {
+    aguardando_confirmacao: ['wait', '⏳', p.semPix ? 'Pedido enviado!' : 'Pagamento avisado!', p.semPix ? 'A Rafaela vai confirmar o horário e combinar o pagamento com você. Esta página atualiza sozinha.' : 'A Rafaela vai conferir o PIX e confirmar seu horário. Esta página atualiza sozinha.', p.semPix ? 'Pode confirmar meu horário e me passar o PIX? 😊' : `✅ Paguei ${brl(p.valor)} no PIX. Pode confirmar?`],
+    confirmado: ['ok', '✅', 'Horário confirmado!', 'Está tudo certo. Te esperamos com aquele cafezinho ☕', 'Tenho uma dúvida sobre meu horário.'],
+    recusado: ['bad', '⚠️', 'Pedido não confirmado', (p.motivo ? p.motivo + '. ' : '') + 'Chame a Rafaela no WhatsApp para resolver.', 'Meu pedido não foi confirmado. Podemos resolver?'],
+    cancelado: ['bad', '✖️', 'Agendamento cancelado', 'Se quiser, escolha outro horário.', 'Quero remarcar meu horário.'],
+    concluido: ['ok', '💖', 'Atendimento concluído', 'Obrigada pela visita! Volte sempre.', 'Quero marcar de novo!']
+  }[p.status];
+  if (!V) return;
+  go(5);
+  state.date = p.dia; state.time = hora;
+  $('#statusBox').innerHTML = `
+    <div class="status-ic ${V[0]}">${V[1]}</div><h2>${V[2]}</h2><p>${esc(V[3])}</p>
+    <div class="ticket">
+      <small style="color:var(--muted);font-weight:700">CÓDIGO</small><div class="code">${cod}</div>
+      <div class="sum-row" style="margin-top:12px"><span>Quando</span><span style="text-align:right">${esc(fmtDate(p.dia))} às ${hora}</span></div>
+      <div class="sum-row"><span>Serviços</span><span style="text-align:right">${esc(nomes)}</span></div>
+      <div class="sum-row" style="border:0"><span>Total</span><span>${brl(p.total)}</span></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:24px;flex-wrap:wrap">
+      <a class="btn wa-btn" href="${esc(msg(V[4]))}" target="_blank" rel="noopener">Falar com a Rafaela no WhatsApp</a>
+      <a class="btn btn-ghost btn-sm" href="agendar.html">Novo agendamento</a><a class="btn btn-ghost btn-sm" href="./">Voltar ao site</a>
+    </div>`;
+  if (p.status === 'confirmado' && antes) confetti();
+}
+$('#receipt').onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onerror = () => toast('Não consegui abrir essa imagem. Tente um print.');
+  img.onload = () => {
+    const k = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    foto = c.toDataURL('image/jpeg', .7); URL.revokeObjectURL(img.src);
+    $('#uploadBox').classList.add('ok'); $('#upTitle').textContent = 'Comprovante anexado ✓';
+  };
+  img.src = URL.createObjectURL(f);
+};
+$('#paidBtn').onclick = async () => {
+  const b = $('#paidBtn'); b.disabled = true; b.textContent = 'Enviando…';
+  try { await N.pagou(atual.id, foto); mostrarPedido(await N.ver(atual.id)); }
+  catch (e) { console.warn(e); toast('Não consegui avisar. Confira a internet e toque de novo.'); }
+  b.disabled = false; b.textContent = 'Já paguei ✓';
+};
+$('#trocar').onclick = async () => {
+  if (!confirm('Você ainda não pagou, certo? O horário será liberado.')) return;
+  pararOuvir && pararOuvir();
+  try { await N.desistir(atual.id); } catch (e) { console.warn(e); }
+  localStorage.removeItem('rx_pedido'); location.href = 'agendar.html';
+};
+
 /* ---------------- início ---------------- */
-const pre = params.get('s') && cfg.services.find(s => s.id === params.get('s'));
-state.cat = pre ? pre.cat : (cfg.categories.find(x => x.id === params.get('cat')) || cfg.categories[0]).id;
-if (pre) state.sel.add(pre.id);
-renderCats(); renderOpts(); renderSummary();
-go(1);
+(async () => {
+  const site = await window.SITE_PRONTO;
+  cfg = { ...site, services: site.services.filter((s) => !s.hidden) };
+  if (window.SUPABASE) {
+    try {
+      await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'js/nuvem.js'; s.onload = ok; s.onerror = erro; document.head.append(s); });
+      N = NuvemCliente();
+    } catch (e) { console.warn(e); } // sem o painel, segue pelo WhatsApp
+  }
+  const pre = params.get('s') && cfg.services.find(s => s.id === params.get('s'));
+  state.cat = pre ? pre.cat : (cfg.categories.find(x => x.id === params.get('cat')) || cfg.categories[0]).id;
+  if (pre) state.sel.add(pre.id);
+  renderCats(); renderOpts(); renderSummary();
+  if (N && params.get('pedido')) return abrirPedido(params.get('pedido'));
+  const ult = N && localStorage.getItem('rx_pedido');
+  if (ult) { $('#meuPedido').hidden = false; $('#meuPedido a').href = 'agendar.html?pedido=' + encodeURIComponent(ult); }
+  go(1);
+})();
 </script>
 </body>
 </html>

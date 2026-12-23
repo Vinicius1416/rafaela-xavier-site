@@ -25,5 +25,11 @@ Folgas e feriados vão em `blockedDates`, por exemplo `['2026-12-25']`.
 - `js/config.js`: **configurações (edite aqui)**
 - `css/`, `img/`: visual e fotos
 
-## Versão com painel
-A versão com servidor, painel da profissional e notificações de pagamento está na branch [`versao-servidor`](../../tree/versao-servidor).
+## Painel da Rafaela (`admin.html`)
+Mostra quem agendou em cada dia e se pagou, avisa quando alguém paga, confirma ou recusa, e bloqueia horários ocupados.
+Usa um banco gratuito no Supabase. Para ligar: **[`supabase/PASSO-A-PASSO.md`](supabase/PASSO-A-PASSO.md)**.
+
+- Enquanto `js/supabase-config.js` estiver `null`, o site funciona só pelo WhatsApp, como descrito acima.
+- Depois de ligado, preços, horários, folgas e PIX mudam **pelo painel**, e não mais pelo `js/config.js`.
+
+A versão antiga, com servidor próprio, continua na branch [`versao-servidor`](../../tree/versao-servidor).
