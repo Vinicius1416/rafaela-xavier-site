@@ -287,7 +287,7 @@ let N, C, pedidos = [], unseen = 0, vistos = null, vivo, dia;
 })();
 $('#loginForm').onsubmit = async (e) => {
   e.preventDefault(); $('#loginErr').textContent = '';
-  try { await N.login($('#email').value.trim(), $('#pwd').value); }
+  try { await window.SITE_PRONTO; await N.login($('#email').value.trim(), $('#pwd').value); }
   catch (x) { $('#loginErr').textContent = /invalid|credentials/i.test(x.message) ? 'E-mail ou senha incorretos.' : 'Não consegui entrar. Confira a internet e tente de novo.'; }
 };
 $('#logout').onclick = () => N.sair();
